@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>My Gym</title>
+<meta name="theme-color" content="#0A0B0D">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Gym">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="apple-touch-startup-image" href="arranque/arranque-440x956.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="arranque/arranque-402x874.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="arranque/arranque-430x932.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="arranque/arranque-393x852.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="arranque/arranque-420x912.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="arranque/arranque-390x844.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="preload" href="fuentes/Manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main id="vista" aria-live="polite"></main>
+<nav class="menu" aria-label="Secciones">
+  <a href="#/entreno" data-seccion="entreno"><span class="ico"></span>Entreno</a>
+  <a href="#/comidas" data-seccion="comidas"><span class="ico"></span>Comidas</a>
+  <a href="#/progreso" data-seccion="progreso"><span class="ico"></span>Progreso</a>
+</nav>
+<div id="descanso" class="descanso" role="status"><span class="ico"></span><span>Descanso</span><output>1:30</output><button type="button" id="saltar">Saltar</button></div>
+<div id="velo" class="velo"></div>
+<div id="hoja" class="hoja" role="dialog" aria-modal="true"></div>
+<div id="lupa" class="lupa" hidden><img alt=""><p></p><small>Desliza hacia abajo para cerrar</small></div>
+<div id="intro" class="intro" aria-hidden="true">
+  <svg class="i-logo" viewBox="0 0 32 32"><defs>
+    <linearGradient id="gi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FF4F6E"/></linearGradient>
+    <mask id="mi" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/>
+      <text class="i-nombre" x="16" y="16.95" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="2.45" fill="#000" fill-opacity="0">Roxana</text></mask></defs>
+    <circle class="i-fondo" cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="3.2" opacity="0"/>
+    <circle class="i-aro" cx="16" cy="16" r="12" fill="none" stroke="url(#gi)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 80" transform="rotate(-90 16 16)"/>
+    <g mask="url(#mi)" fill="url(#gi)" stroke="url(#gi)" stroke-width=".3">
+      <rect class="i-pz" x="10.9" y="13.75" width="10.2" height="4.5" rx="1" fill-opacity="0" stroke-opacity="0"/>
+      <rect class="i-pz" x="8.9" y="11.4" width="2.3" height="9.2" rx="1.1" fill-opacity="0" stroke-opacity="0"/>
+      <rect class="i-pz" x="20.8" y="11.4" width="2.3" height="9.2" rx="1.1" fill-opacity="0" stroke-opacity="0"/>
+      <rect class="i-pz" x="6.5" y="13" width="2.1" height="6" rx="1" fill-opacity="0" stroke-opacity="0"/>
+      <rect class="i-pz" x="23.4" y="13" width="2.1" height="6" rx="1" fill-opacity="0" stroke-opacity="0"/>
+    </g></svg>
+  <div class="i-textos"><div class="i-saludo"></div><div class="i-toca"></div></div>
+  <div class="i-saltar">Toca para entrar</div>
+</div>
+<input type="file" id="archivo" accept="application/json,.json" hidden>
+<script src="iconos.js"></script>
+<script src="rutina.js"></script>
+<script src="comidas.js"></script>
+<script src="app.js"></script>
+<script src="intro.js"></script>
+</body>
+</html>
