@@ -23,12 +23,15 @@
   --top: env(safe-area-inset-top); --bot: env(safe-area-inset-bottom);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; background: var(--fondo); touch-action: manipulation; }  /* sin zoom al tocar dos veces */
+html { -webkit-text-size-adjust: 100%; background: var(--fondo); overscroll-behavior: none; }
+body { overscroll-behavior: none; }
+/* sin zoom al tocar dos veces: en cada elemento, porque Safari del iPhone no siempre lo hereda */
+*, *::before, *::after { touch-action: manipulation; }
 body {
   margin: 0; background: var(--fondo); color: var(--t1);
   font: 500 16px/1.5 "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
-  padding-bottom: calc(96px + var(--bot));
+  padding-bottom: calc(92px + var(--bot));
 }
 main { max-width: 560px; margin: 0 auto; padding: calc(var(--e4) + var(--top)) var(--e4) var(--e6); }
 button { font: inherit; color: inherit; }
@@ -52,14 +55,13 @@ p { margin: 0; }
 }
 
 /* menú inferior */
-.menu {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--e3) + var(--bot)); z-index: 6;
-  width: min(calc(100vw - 32px), 400px); display: flex; padding: 6px;
-  background: rgba(28, 31, 36, .8); border: 1px solid var(--linea); border-radius: 24px;
+.menu {  /* barra pegada abajo del todo, como en una app: sin hueco por el que se vea pasar el texto */
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  display: flex; justify-content: center; gap: 4px; padding: 6px 10px calc(6px + var(--bot));
+  background: rgba(17, 19, 22, .96); border-top: 1px solid var(--linea);
   backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
 }
-.menu a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 18px; color: var(--t3); font-size: 11px; font-weight: 700; }
+.menu a { flex: 1; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; border-radius: 18px; color: var(--t3); font-size: 11px; font-weight: 700; }
 .menu a.activo { color: var(--t1); background: rgba(255, 255, 255, .06); }
 .menu a.activo .ico { color: var(--acento); }
 
@@ -170,7 +172,7 @@ details.tecnica[open] summary .flecha { transform: rotate(90deg); }
 .nota.rodilla { background: var(--ok-fondo); color: #A6EFCD; }
 .nota.foto { background: rgba(255, 210, 122, .1); color: var(--aviso); }
 
-.fijo { position: sticky; bottom: calc(96px + var(--bot)); z-index: 4; margin-top: var(--e5); }
+.fijo { position: sticky; bottom: calc(78px + var(--bot)); z-index: 4; margin-top: var(--e5); }
 
 /* cronómetro de descanso */
 .descanso {
@@ -279,3 +281,21 @@ details.tecnica[open] summary .flecha { transform: rotate(90deg); }
 .i-meta { margin-top: 8px; font-size: 14px; color: var(--t2); }
 .i-saltar { position: absolute; bottom: calc(var(--bot) + 30px); font-size: 13px; color: var(--t3); opacity: 0; transition: opacity .4s; }
 .i-saltar.on { opacity: 1; }
+
+/* ---------- calentamiento ---------- */
+.calent { display: flex; align-items: center; gap: var(--e3); padding: var(--e3) var(--e4); color: var(--t1); }
+.calent .ic { width: 40px; height: 40px; border-radius: var(--r1); display: grid; place-items: center; background: rgba(255, 107, 87, .12); color: var(--acento); flex: none; }
+.calent .txt { flex: 1; }
+.calent .txt b { display: block; font-size: 16px; }
+.calent .txt small { display: block; font-size: 13px; color: var(--t2); font-weight: 600; }
+.calent > .ico { color: var(--t3); }
+.calent > .ico.ok { color: var(--ok); }
+.cabecera + .calent { margin-top: var(--e4); }
+.aviso-cal { display: flex; gap: var(--e3); align-items: flex-start; padding: var(--e3) var(--e4); margin-top: var(--e4); }
+.aviso-cal .ico { color: var(--ok); flex: none; margin-top: 2px; }
+.aviso-cal p { margin: 0; color: var(--t2); font-size: 14px; }
+
+/* franja fija bajo la hora y la batería del iPhone: el contenido no pasa por detrás al desplazarse */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--top); background: var(--fondo); z-index: 5; pointer-events: none; }
+/* pestañas de Comidas: sin hueco encima por el que se vea pasar el texto */
+.segmentos { top: var(--top); box-shadow: 0 calc(-1 * var(--e2)) 0 var(--e2) var(--fondo); }

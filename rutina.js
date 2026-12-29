@@ -182,6 +182,49 @@ const EJ = {
     nombre: 'Elíptica', foto: 'elliptical_trainer',
     como: ['Ritmo constante y resistencia moderada.', 'Espalda recta.'],
   },
+  gatovaca: {
+    nombre: 'Gato-vaca', foto: 'cat_stretch',
+    como: [
+      'A cuatro patas: manos debajo de los hombros y rodillas debajo de la cadera.',
+      'Baja el pecho y deja que la espalda se arquee suave, mirando un poco al frente (vaca).',
+      'Después sube la espalda redondeándola y deja caer la cabeza (gato).',
+      'Alterna despacio, respirando.',
+    ],
+    rodilla: 'Las rodillas van apoyadas: si molesta, pon una toalla doblada o una esterilla debajo.',
+    nota: 'En las fotos el movimiento es pequeño y mira al suelo. Tú hazlo más amplio, sin forzar.',
+  },
+  circcadera: {
+    nombre: 'Círculos de cadera de pie', foto: 'standing_hip_circles',
+    como: [
+      'De pie, agarrada a una barra o a la pared, sobre una pierna.',
+      'Sube la otra rodilla hasta la altura de la cadera.',
+      'Abre la rodilla hacia fuera dibujando un círculo grande y vuelve al centro.',
+      'Haz las repeticiones y cambia de pierna.',
+    ],
+    rodilla: 'La rodilla de apoyo queda un poco doblada, nunca bloqueada. El movimiento sale de la cadera.',
+    nota: 'En la foto no se agarra a nada, la pierna de apoyo está estirada y solo se ve la rodilla arriba. Tú agárrate, dobla un poco la rodilla de apoyo y, con la otra arriba, ábrela hacia fuera dibujando el círculo.',
+  },
+  circbrazos: {
+    nombre: 'Círculos de brazos', foto: 'arm_circles',
+    como: [
+      'De pie, brazos estirados a los lados a la altura de los hombros.',
+      'Dibuja círculos pequeños hacia delante y ve haciéndolos más grandes.',
+      'Después, lo mismo hacia atrás.',
+    ],
+  },
+};
+
+const CALENTAMIENTO = {
+  n: 'c', titulo: 'Calentamiento', lugar: '8–10 minutos',
+  bloques: [
+    { titulo: 'Activar el cuerpo · 5 minutos', elige: true, texto: 'Elige una. Ritmo suave: tienes que poder hablar sin ahogarte.', ejercicios: [
+      ['bici', '5 min'], ['eliptica', '5 min'],
+    ] },
+    { titulo: 'Movilidad y activación · 1 vuelta', texto: 'Uno detrás de otro, sin descanso. Todo suave: si algo duele, no lo fuerces.', ejercicios: [
+      ['gatovaca', '× 8 lentos'], ['circcadera', '× 8 por pierna'], ['circbrazos', '× 10 adelante y 10 atrás'],
+      ['puente', '× 12'], ['banda', '× 10 pasos por lado'], ['deadbug', '× 6 por lado'],
+    ] },
+  ],
 };
 
 const RUTINA = [
@@ -221,3 +264,4 @@ const RUTINA = [
 
 window.EJ = EJ;
 window.RUTINA = RUTINA;
+window.CALENTAMIENTO = CALENTAMIENTO;

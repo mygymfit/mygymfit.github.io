@@ -10,7 +10,7 @@ const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const num = x => String(x).replace('.', ',');
 const miles = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-const PORTADA = { 1: 'barbell_hip_thrust_1', 2: 'pushups_1', 3: 'single_leg_glute_bridge_1', 4: 'butt_lift_bridge_1' };
+const PORTADA = { 1: 'barbell_hip_thrust_1', 2: 'pushups_1', 3: 'single_leg_glute_bridge_1', 4: 'butt_lift_bridge_1', c: 'elliptical_trainer_0' };
 
 const ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.ICONOS[n] || ''}</svg>`;
 const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FF4F6E"/></linearGradient></defs>
@@ -143,6 +143,7 @@ function vistaEntreno() {
     <div class="caja hero" style="margin-top:16px">${anillo(n, 4)}
       <div><h3>${n === 4 ? 'Semana completa' : `${n} de 4 sesiones`}</h3>
       <p>${n === 4 ? 'Descansa. El lunes empieza otra.' : `${4 - n === 1 ? 'Queda 1' : 'Quedan ' + (4 - n)} para cerrarla.`}</p>${chips(m)}</div></div>
+    <h2>Antes de entrenar</h2>${enlaceCalentamiento(d)}
     ${sig ? `<a class="cta" href="#/dia/${sig.n}">${ico('zap')}<div class="txt"><b>Empezar día ${sig.n}</b><small>${esc(sig.titulo)}</small></div>${ico('arrow-right')}</a>` : ''}
     <h2>Sesiones</h2><div class="sesiones">${sesiones}</div>
     <h2>Guía</h2>
@@ -154,7 +155,8 @@ function tarjetaEjercicio(d, dia, x, i) {
   const reg = (((d.series[semanaActual()] || {})[dia.n]) || {})[x.clave] || [];
   const completo = reg.slice(0, x.n).filter(Boolean).length === x.n;
   const enCircuito = dia.bloques.some(b => b.vueltas && b.ejercicios.some(([c]) => c === x.clave));
-  const etiqueta = x.elige ? 'Lo hice' : enCircuito ? 'Vueltas' : 'Series';
+  const suelto = x.elige || dia.calent;   // cardio a elegir y calentamiento: un solo «Lo hice», sin descanso
+  const etiqueta = suelto ? 'Lo hice' : enCircuito ? 'Vueltas' : 'Series';
   let peso = '';
   if (e.peso) {
     const h = d.pesos[x.clave] || [], hoy = claveFecha(new Date());
@@ -168,7 +170,7 @@ function tarjetaEjercicio(d, dia, x, i) {
     <div class="top"><div class="orden${completo ? ' ok' : ''}">${completo ? ico('check') : i}</div><div><h3>${esc(e.nombre)}</h3><div class="objetivo">${esc(x.s)}</div></div></div>
     <div class="carrusel">${['Inicio', 'Final'].map((t, j) => `<figure><button type="button" data-lupa="fotos/${esc(e.foto)}_${j}.jpg" data-texto="${esc(e.nombre)} · ${t}">
       <img src="fotos/${esc(e.foto)}_${j}.jpg" alt="${esc(e.nombre)}, ${t.toLowerCase()}" loading="lazy"${e.encuadre ? ` style="object-position:${esc(e.encuadre)}"` : ''}></button><figcaption>${t}</figcaption></figure>`).join('')}</div>
-    <div class="series"><span class="etq">${etiqueta}</span>${Array.from({ length: x.n }, (_, s) => `<button type="button" class="serie${reg[s] ? ' si' : ''}" data-serie="${x.clave}" data-i="${s}" data-dia="${dia.n}"${x.elige ? ' data-sin-descanso="1"' : ''} aria-label="${x.elige ? 'Hecho' : (enCircuito ? 'Vuelta' : 'Serie') + ' ' + (s + 1)}">${reg[s] ? ico('check') : x.elige ? '' : s + 1}</button>`).join('')}</div>
+    <div class="series"><span class="etq">${etiqueta}</span>${Array.from({ length: x.n }, (_, s) => `<button type="button" class="serie${reg[s] ? ' si' : ''}" data-serie="${x.clave}" data-i="${s}" data-dia="${dia.n}"${suelto ? ' data-sin-descanso="1"' : ''} aria-label="${suelto ? 'Hecho' : (enCircuito ? 'Vuelta' : 'Serie') + ' ' + (s + 1)}">${reg[s] ? ico('check') : suelto ? '' : s + 1}</button>`).join('')}</div>
     ${peso}
     <details class="tecnica"><summary>${ico('chevron-right', 'flecha')}Cómo se hace${e.rodilla || e.nota ? `<span class="marca-aviso">${e.rodilla ? 'Rodilla' : 'Ojo foto'}</span>` : ''}</summary>
       <ol class="pasos">${e.como.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
@@ -188,11 +190,35 @@ function vistaDia(n) {
   return `<div class="cabecera"><img src="fotos/${PORTADA[n]}.jpg" alt="">
       <a class="btn-ico" href="#/entreno" aria-label="Volver">${ico('chevron-left')}</a>
       <div class="titulo"><div class="t3">DÍA ${n} · ${esc(dia.lugar.toUpperCase())}</div><h1>${esc(dia.titulo)}</h1></div></div>
+    ${enlaceCalentamiento(d)}
     <div class="avance"><div class="linea"><span>${hech} de ${tot} series</span><span>${Math.round(100 * hech / tot)} %</span></div><div class="barra-avance"><i style="width:${100 * hech / tot}%"></i></div></div>
     ${bloques}
     <div class="fijo">${h
       ? `<button class="cta ok" type="button" data-desmarcar="${n}">${ico('check')}<div class="txt"><b>Hecho</b><small>${esc(cuando(h))}</small></div></button>`
       : `<button class="cta" type="button" data-marcar="${n}">${ico('check')}<div class="txt"><b>Terminar día ${n}</b><small>${hech} de ${tot} series hechas</small></div></button>`}</div>`;
+}
+
+// ---------- Calentamiento (antes de cada día; no cuenta para los 4 de la semana) ----------
+// lo marcado vale solo para hoy: se guarda con la fecha, así mañana empieza en blanco
+const calentamientoHoy = () => ({ ...CALENTAMIENTO, n: 'c' + claveFecha(new Date()), calent: true });
+function enlaceCalentamiento(d) {
+  const c = calentamientoHoy(), { tot, hech } = contar(d, c);
+  return `<a class="caja calent" href="#/calentamiento"><span class="ic">${ico('flame')}</span>
+    <div class="txt"><b>Calentamiento</b><small>${hech ? (hech === tot ? 'Hecho hoy' : `${hech} de ${tot} hoy`) : `${nEjercicios(c)} ejercicios · ${esc(c.lugar)}`}</small></div>${hech === tot ? ico('check', 'ok') : ico('chevron-right')}</a>`;
+}
+function vistaCalentamiento() {
+  const d = leer(), c = calentamientoHoy(), { tot, hech } = contar(d, c);
+  const sig = RUTINA.find(x => !(d.semanas[semanaActual()] || {})[x.n]);
+  let i = 0;
+  const bloques = c.bloques.map(b => `<div class="bloque-titulo"><h2>${esc(b.titulo)}</h2>${b.texto ? `<p>${esc(b.texto)}</p>` : ''}</div>
+    ${b.ejercicios.map(([k, s]) => tarjetaEjercicio(d, c, { clave: k, s, n: 1, elige: !!b.elige }, ++i)).join('')}`).join('');
+  return `<div class="cabecera"><img src="fotos/${PORTADA.c}.jpg" alt="">
+      <a class="btn-ico" href="#/entreno" aria-label="Volver">${ico('chevron-left')}</a>
+      <div class="titulo"><div class="t3">ANTES DE CADA DÍA · ${esc(c.lugar.toUpperCase())}</div><h1>Calentamiento</h1></div></div>
+    <div class="avance"><div class="linea"><span>${hech} de ${tot} hechos hoy</span><span>${Math.round(100 * hech / tot)} %</span></div><div class="barra-avance"><i style="width:${100 * hech / tot}%"></i></div></div>
+    <div class="caja aviso-cal">${ico('heart-pulse')}<p>Prepara el cuerpo y las rodillas antes de entrenar. Todo a ritmo suave, sin dolor.</p></div>
+    ${bloques}
+    ${sig ? `<div class="fijo"><a class="cta" href="#/dia/${sig.n}">${ico('zap')}<div class="txt"><b>Ahora: día ${sig.n}</b><small>${esc(sig.titulo)}</small></div>${ico('arrow-right')}</a></div>` : ''}`;
 }
 
 // ---------- Comidas ----------
@@ -326,6 +352,7 @@ function pintar() {
   const [sec, arg] = ruta.split('/');
   let html, activa = sec;
   if (sec === 'dia') { html = vistaDia(Number(arg)); activa = 'entreno'; }
+  else if (sec === 'calentamiento') { html = vistaCalentamiento(); activa = 'entreno'; }
   else if (sec === 'comidas') html = vistaComidas();
   else if (sec === 'progreso') html = vistaProgreso();
   else { html = vistaEntreno(); activa = 'entreno'; }
@@ -413,6 +440,8 @@ document.querySelector('#descanso .ico').outerHTML = ico('timer');
 
 // sin zoom: ni al tocar rápido dos veces ni pellizcando la pantalla (iPhone)
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 let ultimoToque = 0;
 document.addEventListener('touchend', e => {
   const ahora = Date.now();
