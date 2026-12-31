@@ -46,7 +46,7 @@ const EJ = {
     rodilla: 'Fortalece el glúteo medio, que ayuda a que la rodilla no se vaya hacia dentro.',
   },
   plancha: {
-    nombre: 'Plancha frontal', foto: 'plank',
+    nombre: 'Plancha frontal', tiempo: true, foto: 'plank',
     como: [
       'Antebrazos en el suelo, codos debajo de los hombros.',
       'Cuerpo recto de la cabeza a los talones.',
@@ -96,7 +96,7 @@ const EJ = {
     ],
   },
   lateral: {
-    nombre: 'Plancha lateral', foto: 'side_bridge',
+    nombre: 'Plancha lateral', tiempo: true, foto: 'side_bridge',
     como: [
       'De lado, con el antebrazo debajo del hombro.',
       'Sube la cadera hasta que el cuerpo quede en línea recta.',

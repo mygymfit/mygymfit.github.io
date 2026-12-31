@@ -25,6 +25,9 @@ function leer() {
   if (!d || !d.semanas || typeof d.semanas !== 'object') d = { semanas: {} };
   d.series = d.series || {};   // { semana: { dia: { ejercicio: [true, false, ...] } } }
   d.pesos = d.pesos || {};     // { ejercicio: [{ kg, fecha }] }
+  d.tiempos = d.tiempos || {}; // { ejercicio: [{ s, fecha }] } mejor tiempo de cada día (planchas)
+  d.cuerpo = d.cuerpo || [];   // [{ kg, fecha }] peso corporal
+  if (typeof d.meta !== 'number') d.meta = null;  // peso corporal objetivo (opcional)
   return d;
 }
 const guardar = d => localStorage.setItem(CLAVE, JSON.stringify(d));
@@ -57,8 +60,8 @@ function seriesDia(dia) {
 // ejercicios del día: un bloque «elige uno» (el cardio) cuenta como uno
 const nEjercicios = dia => dia.bloques.reduce((t, b) => t + (b.elige ? 1 : b.ejercicios.length), 0);
 // un bloque «elige uno» (el cardio) cuenta como una sola tarea, sea cual sea la máquina
-function contar(d, dia) {
-  const reg = ((d.series[semanaActual()] || {})[dia.n]) || {};
+function contar(d, dia, sem = semanaActual()) {
+  const reg = ((d.series[sem] || {})[dia.n]) || {};
   let tot = 0, hech = 0;
   for (const b of dia.bloques) {
     if (b.elige) { tot += 1; hech += b.ejercicios.some(([c]) => (reg[c] || [])[0]) ? 1 : 0; continue; }
@@ -112,8 +115,9 @@ const HOJAS = {
     <li><b>Proteína:</b> 1,6 g por kilo (metaanálisis de Morton, 2018).</li>
     <li><b>Grasa:</b> entre el 20 % y el 35 % de las calorías (National Academies, 2024).</li></ul>
     <p class="pie">Es una guía general. Si tienes alguna condición médica, valídala con un profesional.</p>`],
-  copia: ['Copia de seguridad', `<p>Tu historial vive solo en este teléfono. <b>Guardar copia</b> crea un archivo que puedes mandarte por WhatsApp o guardar en Archivos.</p>
-    <p>Si cambias de teléfono o borras la app, abre la app nueva, toca <b>Recuperar</b> y elige ese archivo.</p>`],
+  copia: ['Copia de seguridad', `<p><b>No tienes que hacer nada para guardar.</b> Cada serie, cada kilo, cada tiempo de plancha y cada peso que apuntas se guarda al momento en este teléfono, y sigue ahí aunque cierres la app.</p>
+    <p>Lo único que no aguanta es que borres la app o cambies de teléfono. Para eso está la copia: <b>Guardar copia</b> crea un archivo con todo tu historial, que puedes guardar en Archivos o mandarte por WhatsApp. Con hacerla una vez al mes basta.</p>
+    <p>En el teléfono nuevo, abre la app, toca <b>Recuperar</b> y elige ese archivo: vuelve todo como estaba.</p>`],
 };
 function abrirHoja(k) {
   const [t, html] = HOJAS[k];
@@ -171,7 +175,7 @@ function tarjetaEjercicio(d, dia, x, i) {
     <div class="carrusel">${['Inicio', 'Final'].map((t, j) => `<figure><button type="button" data-lupa="fotos/${esc(e.foto)}_${j}.jpg" data-texto="${esc(e.nombre)} · ${t}">
       <img src="fotos/${esc(e.foto)}_${j}.jpg" alt="${esc(e.nombre)}, ${t.toLowerCase()}" loading="lazy"${e.encuadre ? ` style="object-position:${esc(e.encuadre)}"` : ''}></button><figcaption>${t}</figcaption></figure>`).join('')}</div>
     <div class="series"><span class="etq">${etiqueta}</span>${Array.from({ length: x.n }, (_, s) => `<button type="button" class="serie${reg[s] ? ' si' : ''}" data-serie="${x.clave}" data-i="${s}" data-dia="${dia.n}"${suelto ? ' data-sin-descanso="1"' : ''} aria-label="${suelto ? 'Hecho' : (enCircuito ? 'Vuelta' : 'Serie') + ' ' + (s + 1)}">${reg[s] ? ico('check') : suelto ? '' : s + 1}</button>`).join('')}</div>
-    ${peso}
+    ${peso}${e.tiempo ? tarjetaCrono(d, dia, x) : ''}
     <details class="tecnica"><summary>${ico('chevron-right', 'flecha')}Cómo se hace${e.rodilla || e.nota ? `<span class="marca-aviso">${e.rodilla ? 'Rodilla' : 'Ojo foto'}</span>` : ''}</summary>
       <ol class="pasos">${e.como.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
       ${e.rodilla ? `<div class="nota rodilla">${ico('heart-pulse')}<div>${esc(e.rodilla)}</div></div>` : ''}
@@ -245,49 +249,257 @@ function vistaComidas() {
 }
 
 // ---------- Progreso ----------
+// gráfica de una sola serie: línea de 2 px, puntos tocables, primer y último valor rotulados
+function grafica(puntos, unidad, fmt = v => num(v)) {
+  if (puntos.length < 2) return '';
+  const W = 320, H = 96, P = { l: 6, r: 6, t: 22, b: 18 };
+  const t0 = deClave(puntos[0].fecha).getTime(), t1 = deClave(puntos[puntos.length - 1].fecha).getTime();
+  const vs = puntos.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), rango = hi - lo || 1;
+  const X = p => P.l + (t1 === t0 ? (W - P.l - P.r) / 2 : (deClave(p.fecha).getTime() - t0) / (t1 - t0) * (W - P.l - P.r));
+  const Y = v => P.t + (1 - (v - lo) / rango) * (H - P.t - P.b);
+  const xy = puntos.map(p => [X(p), Y(p.v)]);
+  const linea = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const area = `${linea}L${xy[xy.length - 1][0].toFixed(1)},${H - P.b}L${xy[0][0].toFixed(1)},${H - P.b}Z`;
+  const rot = (i, ancla) => `<text x="${xy[i][0].toFixed(1)}" y="${(xy[i][1] - 9).toFixed(1)}" text-anchor="${ancla}" class="g-val">${esc(fmt(puntos[i].v))}</text>`;
+  return `<svg class="grafica" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ${esc(fmt(puntos[0].v))} a ${esc(fmt(puntos[puntos.length - 1].v))}">
+    <line x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}" class="g-base"/>
+    <path d="${area}" class="g-area"/><path d="${linea}" class="g-linea"/>
+    ${xy.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="g-marca${i === xy.length - 1 ? ' ult' : ''}"/>`).join('')}
+    ${xy.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" class="g-punto" data-g="${esc(fmt(puntos[i].v))} · ${esc(corta(deClave(puntos[i].fecha)))}"/>`).join('')}
+    ${rot(0, 'start')}${rot(xy.length - 1, 'end')}
+    <text x="${P.l}" y="${H - 3}" class="g-fecha">${esc(corta(deClave(puntos[0].fecha)))}</text>
+    <text x="${W - P.r}" y="${H - 3}" text-anchor="end" class="g-fecha">${esc(corta(deClave(puntos[puntos.length - 1].fecha)))}</text></svg>`;
+}
+// peso corporal: verde si va hacia la meta; sin meta, en gris (subir o bajar no es bueno ni malo de por sí)
+const difCuerpo = (dif, meta, base) => dif === 0 ? `<span class="igual">igual</span>`
+  : `<span class="${meta && (meta >= base ? dif > 0 : dif < 0) ? 'sube' : 'igual'}">${dif > 0 ? '+' : ''}${num(dif)} kg</span>`;
+const signo = (dif, u) => dif > 0 ? `<span class="sube">+${num(dif)} ${u}</span>` : dif < 0 ? `<span class="baja">${num(dif)} ${u}</span>` : `<span class="igual">igual</span>`;
+
 function vistaProgreso() {
   const d = leer(), sem = semanas(d), hoy = semanaActual();
-  const copia = `<h2>Copia de seguridad</h2><div class="caja copia"><h3>Tu historial está en este teléfono</h3><p>Guárdalo de vez en cuando para no perderlo si cambias de móvil.</p>
+  const cab = `<div class="barra"><div class="marca">${LOGO}My Gym</div></div><h1>Progreso</h1>`;
+
+  // peso corporal
+  const c = d.cuerpo, ult = c[c.length - 1], ini = c[0];
+  const cuerpo = `<h2>Tu peso corporal</h2><div class="caja evol">
+    ${ult ? `<div class="evol-cab"><div><b class="grande">${num(ult.kg)} kg</b><small>${c.length > 1 ? `Empezaste en ${num(ini.kg)} kg · ${esc(corta(deClave(ini.fecha)))}` : `Apuntado el ${esc(corta(deClave(ult.fecha)))}`}</small></div>
+      <div class="evol-dif">${c.length > 1 ? difCuerpo(Math.round((ult.kg - ini.kg) * 10) / 10, d.meta, ini.kg) : ''}</div></div>
+      ${grafica(c.map(p => ({ fecha: p.fecha, v: p.kg })), 'kg', v => `${num(v)} kg`)}
+      ${d.meta ? (() => { const fal = Math.round((d.meta - ult.kg) * 10) / 10, base = ini.kg, tot = d.meta - base, pct = tot ? Math.max(0, Math.min(100, (ult.kg - base) / tot * 100)) : 100;
+        return `<div class="meta-peso"><div class="linea"><span>Meta: ${num(d.meta)} kg</span><span>${Math.abs(fal) < 0.05 || (d.meta >= base ? fal <= 0 : fal >= 0) ? '¡Conseguida!' : `Faltan ${num(Math.abs(fal))} kg por ${fal > 0 ? 'subir' : 'bajar'}`}</span></div><div class="barra-avance"><i style="width:${pct}%"></i></div></div>`; })() : ''}`
+    : `<div class="evol-vacio">${ico('scale')}<p>Apunta tu peso una vez por semana, en ayunas, y aquí verás cómo cambia.${d.meta ? ` Tu meta: ${num(d.meta)} kg.` : ''}</p></div>`}
+    <button type="button" class="boton2 ancho" data-cuerpo="abrir">${ico('scale')}${ult && ult.fecha === claveFecha(new Date()) ? 'Cambiar el peso de hoy' : 'Apuntar el peso de hoy'}</button></div>`;
+
+  // fuerza (kilos) y resistencia (planchas)
+  const fila = (nombre, h, u, fmt) => {
+    const a0 = h[0], a1 = h[h.length - 1];
+    return `<div class="evol-fila"><div class="evol-cab"><div><b>${esc(nombre)}</b><small>${h.length > 1 ? `De ${esc(fmt(a0.v))} (${esc(corta(deClave(a0.fecha)))}) a ${esc(fmt(a1.v))}` : `${esc(fmt(a1.v))} · ${esc(corta(deClave(a1.fecha)))} · con dos días verás la gráfica`}</small></div>
+      <div class="evol-dif">${h.length > 1 ? signo(Math.round((a1.v - a0.v) * 10) / 10, u) : ''}</div></div>${grafica(h, u, fmt)}</div>`;
+  };
+  const fuerza = Object.keys(EJ).filter(k => EJ[k].peso && (d.pesos[k] || []).length)
+    .map(k => fila(EJ[k].nombre, d.pesos[k].map(p => ({ fecha: p.fecha, v: p.kg })), 'kg', v => `${num(v)} kg`)).join('');
+  const resist = Object.keys(EJ).filter(k => EJ[k].tiempo && (d.tiempos[k] || []).length)
+    .map(k => fila(EJ[k].nombre, d.tiempos[k].map(p => ({ fecha: p.fecha, v: p.s })), 's', v => segundos(v))).join('');
+
+  // historial de entrenos
+  const sesiones = [];
+  for (const k of Object.keys(d.semanas)) for (const [n, iso] of Object.entries(d.semanas[k])) {
+    const DIA = RUTINA.find(x => String(x.n) === n); if (!DIA) continue;
+    const f = claveFecha(new Date(iso)), { tot, hech } = contar(d, DIA, k);
+    const kilos = seriesDia(DIA).map(x => [x.clave, (d.pesos[x.clave] || []).find(p => p.fecha === f)]).filter(([, p]) => p).map(([c2, p]) => `${EJ[c2].nombre.split(' (')[0]} ${num(p.kg)} kg`);
+    const tiempos = seriesDia(DIA).map(x => [x.clave, (d.tiempos[x.clave] || []).find(p => p.fecha === f)]).filter(([, p]) => p).map(([c2, p]) => `${EJ[c2].nombre} ${segundos(p.s)}`);
+    sesiones.push({ iso, html: `<div class="fila"><div class="ses-dia">D${DIA.n}</div><div class="ses-txt"><b>${esc(DIA.titulo)}</b><small>${esc(cuando(iso))} · ${hech} de ${tot} series</small>${kilos.length || tiempos.length ? `<small class="t3">${esc([...kilos, ...tiempos].join(' · '))}</small>` : ''}</div></div>` });
+  }
+  sesiones.sort((x, y) => y.iso.localeCompare(x.iso));
+
+  const copia = `<h2>Copia de seguridad</h2><div class="caja copia"><h3>Todo esto se guarda solo, en este teléfono</h3><p>Lo que marcas se guarda al momento. La copia es un archivo extra por si cambias de móvil o borras la app.</p>
     <div class="botones"><button type="button" class="boton2" data-copia="guardar">${ico('download')}Guardar copia</button><button type="button" class="boton2" data-copia="recuperar">${ico('upload')}Recuperar</button></div></div>
     <div class="caja" style="margin-top:12px">${filaInfo('copia', 'info', 'Cómo funciona la copia')}</div>`;
-  if (!sem.length) {
-    return `<div class="barra"><div class="marca">${LOGO}My Gym</div></div><h1>Progreso</h1>
-      <div class="caja vacio" style="margin-top:16px">${ico('chart-column')}<h3>Aún no hay entrenos</h3><p>Termina tu primer día y aquí verás tus semanas.</p></div>${copia}`;
+
+  let historial = '', resumen = `<div class="caja vacio" style="margin-top:16px">${ico('chart-column')}<h3>Aún no hay entrenos</h3><p>Cuando completes tu primer día, aquí verás tu evolución.</p></div>`;
+  if (sem.length) {
+    const total = sem.reduce((t, k) => t + hechos(d, k), 0), completas = sem.filter(k => hechos(d, k) === 4).length;
+    let racha = 0; const orden = [...sem].reverse();
+    for (let j = 0; j < orden.length; j++) { if (hechos(d, orden[j]) === 4) racha++; else if (j === 0 && orden[j] === hoy) continue; else break; }
+    const cerradas = sem.filter(k => k !== hoy), media = cerradas.length ? cerradas.reduce((t, k) => t + hechos(d, k), 0) / cerradas.length : null, nHoy = hechos(d, hoy);
+    const filas = orden.map((k, j) => { const m = d.semanas[k] || {}, n = hechos(d, k);
+      return `<div class="fila"><div><b>Semana ${sem.length - j}</b>${k === hoy ? ' <span class="t3">· en curso</span>' : ''}<br><small>${esc(rango(k))}</small></div>
+        <div class="puntos">${RUTINA.map(x => `<i class="${m[x.n] ? 'si' : ''}"></i>`).join('')}<b>${n}/4</b></div></div>`; }).join('');
+    resumen = `<div class="caja hero" style="margin-top:16px">${anillo(nHoy, 4)}
+        <div><h3>${sem.length} ${sem.length === 1 ? 'semana' : 'semanas'}</h3><p>${media !== null ? `Media de ${num(Math.round(media * 10) / 10)} días por semana` : 'Tu primera semana'}</p>${chips(d.semanas[hoy] || {})}</div></div>
+      <div class="stats">
+        <div class="caja stat">${ico('dumbbell')}<b>${total}</b><span>${total === 1 ? 'entreno' : 'entrenos'}</span></div>
+        <div class="caja stat">${ico('flame')}<b>${racha}</b><span>${racha === 1 ? 'semana seguida completa' : 'semanas seguidas completas'}</span></div>
+        <div class="caja stat">${ico('trophy')}<b>${completas}</b><span>${completas === 1 ? 'semana completa' : 'semanas completas'}</span></div>
+        <div class="caja stat">${ico('calendar')}<b>${nHoy}/4</b><span>esta semana</span></div></div>
+`;
+    historial = `${sesiones.length ? `<h2>Tus entrenos</h2><div class="caja historial sesiones-lista">${sesiones.slice(0, 8).map(x => x.html).join('')}${sesiones.length > 8 ? `<details class="mas"><summary>${sesiones.length - 8 === 1 ? 'Ver el anterior' : `Ver los ${sesiones.length - 8} anteriores`}</summary>${sesiones.slice(8).map(x => x.html).join('')}</details>` : ''}</div>` : ''}
+      <h2>Semana a semana</h2><div class="caja historial">${filas}</div>`;
   }
-  const total = sem.reduce((a, k) => a + hechos(d, k), 0);
-  const completas = sem.filter(k => hechos(d, k) === 4).length;
-  let racha = 0;
-  const orden = [...sem].reverse();
-  for (let j = 0; j < orden.length; j++) {
-    if (hechos(d, orden[j]) === 4) racha++;
-    else if (j === 0 && orden[j] === hoy) continue;
-    else break;
-  }
-  const cerradas = sem.filter(k => k !== hoy);
-  const media = cerradas.length ? cerradas.reduce((a, k) => a + hechos(d, k), 0) / cerradas.length : null;
-  const nHoy = hechos(d, hoy);
-  const filas = orden.map((k, j) => {
-    const m = d.semanas[k] || {}, n = hechos(d, k);
-    return `<div class="fila"><div><b>Semana ${sem.length - j}</b>${k === hoy ? ' <span class="t3">· en curso</span>' : ''}<br><small>${esc(rango(k))}</small></div>
-      <div class="puntos">${RUTINA.map(x => `<i class="${m[x.n] ? 'si' : ''}"></i>`).join('')}<b>${n}/4</b></div></div>`;
-  }).join('');
-  const pesos = Object.keys(EJ).filter(c => EJ[c].peso && (d.pesos[c] || []).length).map(c => {
-    const h = d.pesos[c], ult = h[h.length - 1], dif = Math.round((ult.kg - h[0].kg) * 10) / 10;
-    return `<div class="fila"><div><b style="font-size:15px">${esc(EJ[c].nombre)}</b><br><small class="t3">${esc(corta(deClave(ult.fecha)))}</small></div>
-      <div style="text-align:right"><b>${num(ult.kg)} kg</b>${dif > 0 ? `<br><span class="sube">+${num(dif)} kg desde el inicio</span>` : ''}</div></div>`;
-  }).join('');
-  return `<div class="barra"><div class="marca">${LOGO}My Gym</div></div><h1>Progreso</h1>
-    <div class="caja hero" style="margin-top:16px">${anillo(nHoy, 4)}
-      <div><h3>${sem.length} ${sem.length === 1 ? 'semana' : 'semanas'}</h3><p>${media !== null ? `Media de ${num(Math.round(media * 10) / 10)} días por semana` : 'Tu primera semana'}</p>${chips(d.semanas[hoy] || {})}</div></div>
-    <div class="stats">
-      <div class="caja stat">${ico('dumbbell')}<b>${total}</b><span>${total === 1 ? 'entreno' : 'entrenos'}</span></div>
-      <div class="caja stat">${ico('flame')}<b>${racha}</b><span>${racha === 1 ? 'semana seguida completa' : 'semanas seguidas completas'}</span></div>
-      <div class="caja stat">${ico('trophy')}<b>${completas}</b><span>${completas === 1 ? 'semana completa' : 'semanas completas'}</span></div>
-      <div class="caja stat">${ico('calendar')}<b>${nHoy}/4</b><span>esta semana</span></div>
-    </div>
-    <h2>Semana a semana</h2><div class="caja historial">${filas}</div>
-    ${pesos ? `<h2>Tus pesos</h2><div class="caja pesos">${pesos}</div>` : ''}
+  return `${cab}${resumen}${cuerpo}
+    ${fuerza ? `<h2>Fuerza · kilos por ejercicio</h2><div class="caja evol-lista">${fuerza}</div>` : `<h2>Fuerza · kilos por ejercicio</h2><div class="caja evol"><div class="evol-vacio">${ico('weight')}<p>Apunta los kilos en cada ejercicio con peso y aquí verás cuánto vas subiendo.</p></div></div>`}
+    ${resist ? `<h2>Resistencia · planchas</h2><div class="caja evol-lista">${resist}</div>` : ''}
+    ${historial}
     ${copia}`;
+}
+
+// ---------- peso corporal: se apunta en una hoja ----------
+function accionCuerpo(b) {
+  const d = leer(), hoy = claveFecha(new Date());
+  if (b.dataset.cuerpo === 'abrir') {
+    const ult = d.cuerpo[d.cuerpo.length - 1];
+    document.getElementById('hoja').innerHTML = `<div class="asa"></div><h3>Tu peso de hoy</h3>
+      <p>Mejor una vez por semana, por la mañana y en ayunas, para que sea comparable.</p>
+      <label class="campo"><span>Peso</span><input id="in-peso" type="text" inputmode="decimal" autocomplete="off" placeholder="${ult ? num(ult.kg) : ''}" value="${ult && ult.fecha === hoy ? num(ult.kg) : ''}"><em>kg</em></label>
+      <label class="campo"><span>Meta (opcional)</span><input id="in-meta" type="text" inputmode="decimal" autocomplete="off" placeholder="Sin meta" value="${d.meta ? num(d.meta) : ''}"><em>kg</em></label>
+      <p class="error" id="cuerpo-error" hidden></p>
+      <button type="button" class="cta" data-cuerpo="guardar">${ico('check')}<div class="txt"><b>Guardar</b></div></button>
+      ${d.cuerpo.length ? `<button type="button" class="boton2 ancho" data-cuerpo="quitar" style="margin-top:12px">${ico('rotate-ccw')}Quitar el último (${num(ult.kg)} kg · ${esc(corta(deClave(ult.fecha)))})</button>` : ''}`;
+    document.getElementById('velo').classList.add('visible');
+    document.getElementById('hoja').classList.add('visible');
+    return;
+  }
+  if (b.dataset.cuerpo === 'quitar') {
+    if (!confirm('¿Quitar el último peso apuntado?')) return;
+    d.cuerpo.pop(); guardar(d); cerrarHoja(); repintar(); return;
+  }
+  const leerKg = id => { const v = document.getElementById(id).value.trim().replace(',', '.'); return v === '' ? null : Number(v); };
+  const kg = leerKg('in-peso'), meta = leerKg('in-meta'), err = document.getElementById('cuerpo-error');
+  const malo = v => v !== null && (!isFinite(v) || v < 30 || v > 200);
+  if (kg === null && meta === null && d.meta === null) { err.textContent = 'Escribe tu peso.'; err.hidden = false; return; }
+  if (malo(kg) || malo(meta)) { err.textContent = 'Escribe un peso entre 30 y 200 kg.'; err.hidden = false; return; }
+  if (kg !== null) {
+    const r = Math.round(kg * 10) / 10, ult = d.cuerpo[d.cuerpo.length - 1];
+    if (ult && ult.fecha === hoy) ult.kg = r; else d.cuerpo.push({ kg: r, fecha: hoy });
+  }
+  d.meta = meta === null ? null : Math.round(meta * 10) / 10;
+  guardar(d); cerrarHoja(); repintar(); avisar(kg !== null ? 'Peso guardado' : meta !== null ? 'Meta guardada' : 'Meta quitada');
+}
+
+// tocar un punto de la gráfica enseña su valor y su fecha
+document.addEventListener('click', ev => {
+  const p = ev.target.closest('.g-punto');
+  if (p) avisar(p.dataset.g);
+});
+
+// ---------- cronómetro (planchas): cuenta hacia arriba, sin límite ----------
+// la hora de inicio se guarda, así el tiempo es exacto aunque se bloquee la pantalla
+let crono = null;  // { clave, dia, t0, lado }
+let cronoReloj = null, wake = null;
+const mmss = s => s >= 3600 ? `${Math.floor(s / 3600)}:${dd(Math.floor(s / 60) % 60)}:${dd(s % 60)}` : `${Math.floor(s / 60)}:${dd(s % 60)}`;
+const segundos = s => s < 60 ? `${s} s` : s < 3600 ? `${mmss(s)} min` : `${mmss(s)} h`;
+const objetivos = s => (/(\d+)\s*(?:–\s*(\d+))?\s*s\b/.exec(s) || []).slice(1).filter(Boolean).map(Number);
+// lado 1 hecho y falta el otro (solo vale el mismo día)
+const ladoPendiente = clave => localStorage.getItem('mygym.crono-lado') === clave + '|' + claveFecha(new Date());
+function tarjetaCrono(d, dia, x) {
+  const h = d.tiempos[x.clave] || [], mejor = h.length ? h.reduce((a, b) => (b.s > a.s ? b : a)) : null;
+  const activo = crono && crono.clave === x.clave && crono.dia === String(dia.n);
+  const lados = /por lado/.test(x.s), obj = objetivos(x.s);
+  const t = activo ? Math.floor((Date.now() - crono.t0) / 1000) : 0;
+  return `<div class="crono${activo ? ' en-marcha' : ''}" data-crono-caja="${x.clave}" data-crono-dia="${dia.n}">
+    <div class="cr-info"><span class="etq">${ico('timer')}${lados ? `Lado ${activo ? crono.lado : (ladoPendiente(x.clave) ? 2 : 1)} de 2` : 'Cronómetro'}</span>
+      <output class="cr-t">${mmss(t)}</output>
+      ${obj.length ? `<small>Objetivo ${obj.length === 2 ? `${obj[0]}–${obj[1]} s` : segundos(obj[0])}${lados ? ' por lado' : ''}</small>` : ''}${mejor ? `<small class="cr-mejor">Tu mejor: ${segundos(mejor.s)}</small>` : ''}</div>
+    <div class="cr-botones">${activo
+      ? `<button type="button" class="cr-quitar" data-crono="cancelar" aria-label="Cancelar sin guardar">${ico('rotate-ccw')}</button><button type="button" class="cr-btn parar" data-crono="parar">Parar</button>`
+      : `<button type="button" class="cr-btn" data-crono="iniciar" data-clave="${x.clave}" data-dia="${dia.n}" data-lados="${lados ? 1 : 0}">Empezar</button>`}</div></div>`;
+}
+function pintaCrono() {
+  if (!crono) return;
+  const caja = document.querySelector(`[data-crono-caja="${crono.clave}"][data-crono-dia="${crono.dia}"]`);
+  const t = Math.floor((Date.now() - crono.t0) / 1000);
+  if (caja) caja.querySelector('.cr-t').textContent = mmss(t);
+  if (crono.obj.includes(t) && crono.avisado !== t) { crono.avisado = t; pitido(); if (navigator.vibrate) navigator.vibrate(120); }
+}
+async function despierto(si) {  // que la pantalla no se apague durante la plancha (si el teléfono lo permite)
+  try {
+    if (si && 'wakeLock' in navigator && !wake) wake = await navigator.wakeLock.request('screen');
+    if (!si && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
+function cronoAccion(b) {
+  const d = leer(), k = semanaActual();
+  if (b.dataset.crono === 'iniciar') {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* */ } }
+    pararDescanso();
+    const dia = RUTINA.find(x => String(x.n) === b.dataset.dia);
+    const bloque = dia.bloques.find(bl => bl.ejercicios.some(([c]) => c === b.dataset.clave));
+    const s = bloque.ejercicios.find(([c]) => c === b.dataset.clave)[1];
+    const lados = b.dataset.lados === '1';
+    crono = { clave: b.dataset.clave, dia: b.dataset.dia, t0: Date.now(), lado: lados && ladoPendiente(b.dataset.clave) ? 2 : 1, lados, obj: objetivos(s) };
+    localStorage.setItem('mygym.crono', JSON.stringify(crono));
+    clearInterval(cronoReloj); cronoReloj = setInterval(pintaCrono, 200); despierto(true);
+  } else if (b.dataset.crono === 'cancelar') {
+    crono = null; localStorage.removeItem('mygym.crono'); clearInterval(cronoReloj); despierto(false);
+  } else if (b.dataset.crono === 'parar' && crono) {
+    const t = Math.floor((Date.now() - crono.t0) / 1000), { clave, dia } = crono;
+    clearInterval(cronoReloj); despierto(false); localStorage.removeItem('mygym.crono');
+    if (t < 1) { crono = null; avisar('Muy corto: no se ha guardado'); repintar(); return; }
+    {
+      const h = d.tiempos[clave] = d.tiempos[clave] || [], hoy = claveFecha(new Date());
+      const ult = h[h.length - 1];
+      if (ult && ult.fecha === hoy) ult.s = Math.max(ult.s, t); else h.push({ s: t, fecha: hoy });
+    }
+    if (crono.lados && crono.lado === 1) {  // primer lado: falta el otro para cerrar la serie
+      crono = null; guardar(d); localStorage.setItem('mygym.crono-lado', clave + '|' + claveFecha(new Date()));
+      avisar(`Lado 1: ${segundos(t)}. Ahora el otro lado.`);
+    } else {
+      crono = null; localStorage.removeItem('mygym.crono-lado');
+      d.series[k] = d.series[k] || {};
+      const reg = d.series[k][dia] = d.series[k][dia] || {}, arr = reg[clave] = reg[clave] || [];
+      const DIA = RUTINA.find(x => String(x.n) === dia), n = seriesDia(DIA).find(x => x.clave === clave).n;
+      const i = Array.from({ length: n }, (_, j) => j).find(j => !arr[j]);
+      guardar(d);
+      if (i !== undefined) { arr[i] = true; guardar(d); if (!comprobarDia(d, dia)) { iniciarDescanso(); avisar(`${segundos(t)} guardado · serie ${i + 1} hecha`); } }
+      else avisar(`${segundos(t)} guardado`);
+      if (navigator.vibrate) navigator.vibrate(30);
+    }
+  }
+  repintar();
+}
+
+// ---------- guardar el día solo: al marcar la última serie queda como hecho ----------
+function comprobarDia(d, dia) {
+  if (!/^\d+$/.test(String(dia))) return;  // el calentamiento no cuenta
+  const k = semanaActual(), DIA = RUTINA.find(x => String(x.n) === String(dia));
+  const { tot, hech } = contar(d, DIA);
+  if (tot && hech === tot && !(d.semanas[k] || {})[DIA.n]) {
+    (d.semanas[k] = d.semanas[k] || {})[DIA.n] = new Date().toISOString();
+    guardar(d); pararDescanso();
+    avisar(`Día ${DIA.n} completado y guardado`);
+    if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+    return true;
+  }
+  return false;
+}
+// una vez: los días de esta semana que ya tenían todas las series hechas se guardan como hechos
+(function () {
+  const d = leer();
+  if (d.autoGuardado) return;
+  const k = semanaActual();
+  for (const DIA of RUTINA) {
+    const { tot, hech } = contar(d, DIA);
+    if (tot && hech === tot && !(d.semanas[k] || {})[DIA.n]) {
+      const fechas = seriesDia(DIA).flatMap(x => (d.pesos[x.clave] || []).map(p => p.fecha)).filter(f => f >= k).sort();
+      const f = fechas.length ? deClave(fechas[fechas.length - 1]) : new Date();
+      f.setHours(12); (d.semanas[k] = d.semanas[k] || {})[DIA.n] = f.toISOString();
+    }
+  }
+  d.autoGuardado = true; guardar(d);
+})();
+
+(function () {
+  try {
+    const c = JSON.parse(localStorage.getItem('mygym.crono') || 'null');
+    if (c && c.t0 && Date.now() - c.t0 < 6 * 3600e3) { crono = c; cronoReloj = setInterval(pintaCrono, 200); despierto(true); }
+    else localStorage.removeItem('mygym.crono');
+  } catch (e) { localStorage.removeItem('mygym.crono'); }
+})();
+
+let avisoT;
+function avisar(t) {
+  const el = document.getElementById('aviso'); el.textContent = t; el.classList.add('visible');
+  clearTimeout(avisoT); avisoT = setTimeout(() => el.classList.remove('visible'), 2600);
 }
 
 // ---------- descanso ----------
@@ -377,7 +589,7 @@ document.addEventListener('click', ev => {
     const arr = reg[c] = reg[c] || [];
     arr[i] = !arr[i];
     guardar(d);
-    if (arr[i]) { if (!b.dataset.sinDescanso) iniciarDescanso(); if (navigator.vibrate) navigator.vibrate(15); }
+    if (arr[i]) { if (navigator.vibrate) navigator.vibrate(15); if (!comprobarDia(d, dia) && !b.dataset.sinDescanso) iniciarDescanso(); }
     repintar();
   } else if (b.dataset.peso) {
     const c = b.dataset.peso, h = d.pesos[c] = d.pesos[c] || [], hoy = claveFecha(new Date());
@@ -395,6 +607,10 @@ document.addEventListener('click', ev => {
     if (!confirm('¿Quitar la marca de hecho de este día?')) return;
     if (d.semanas[k]) { delete d.semanas[k][b.dataset.desmarcar]; if (!Object.keys(d.semanas[k]).length) delete d.semanas[k]; }
     guardar(d); repintar();
+  } else if (b.dataset.crono) {
+    cronoAccion(b);
+  } else if (b.dataset.cuerpo) {
+    accionCuerpo(b);
   } else if (b.dataset.pestana) {
     pestana = b.dataset.pestana; repintar();
   } else if (b.dataset.hoja) {

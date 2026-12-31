@@ -299,3 +299,69 @@ details.tecnica[open] summary .flecha { transform: rotate(90deg); }
 body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--top); background: var(--fondo); z-index: 5; pointer-events: none; }
 /* pestañas de Comidas: sin hueco encima por el que se vea pasar el texto */
 .segmentos { top: var(--top); box-shadow: 0 calc(-1 * var(--e2)) 0 var(--e2) var(--fondo); }
+
+/* ---------- aviso breve (abajo, encima de la barra) ---------- */
+.aviso { position: fixed; left: 50%; bottom: calc(214px + var(--bot)); z-index: 8; transform: translate(-50%, 12px); opacity: 0; visibility: hidden;
+  width: max-content; max-width: calc(100vw - 40px); padding: 10px 16px; border-radius: 999px; background: var(--t1); color: #0A0B0D; font-size: 14px; font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5); transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s, visibility 0s .3s; text-align: center; pointer-events: none; }
+.aviso.visible { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+
+/* ---------- cronómetro de las planchas ---------- */
+.crono { display: flex; align-items: center; gap: var(--e3); margin: var(--e4) var(--e4) 0; padding: var(--e3) var(--e3) var(--e3) var(--e4); border-radius: var(--r2); background: var(--sup2); border: 1px solid var(--linea); }
+.crono .cr-info { flex: 1; min-width: 0; }
+.crono .etq { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--t3); letter-spacing: .04em; text-transform: uppercase; }
+.crono .etq .ico { width: 14px; height: 14px; }
+.crono .cr-t { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.crono small { display: block; color: var(--t2); font-size: 13px; font-weight: 600; }
+.crono small.cr-mejor { color: var(--ok); }
+.crono.en-marcha { border-color: rgba(255, 107, 87, .45); background: rgba(255, 107, 87, .08); }
+.crono.en-marcha .cr-t { color: var(--acento); }
+.cr-botones { display: flex; gap: var(--e2); align-items: center; }
+.cr-btn { min-width: 96px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--grad); color: #fff; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+.cr-btn.parar { background: var(--t1); color: #0A0B0D; }
+.cr-quitar { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--linea); background: var(--sup3); color: var(--t2); display: grid; place-items: center; cursor: pointer; }
+.cr-quitar .ico { width: 18px; height: 18px; }
+
+/* ---------- progreso: evolución ---------- */
+.evol { padding: var(--e4); }
+.evol-lista { padding: 0 var(--e4); }
+.evol-fila { padding: var(--e4) 0; border-top: 1px solid var(--linea); }
+.evol-fila:first-child { border-top: 0; }
+.evol-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e3); }
+.evol-cab b { display: block; font-size: 15px; }
+.evol-cab b.grande { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.evol-cab small { display: block; color: var(--t2); font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+.evol-dif { flex: none; text-align: right; font-size: 13px; font-weight: 800; padding-top: 2px; }
+.evol-dif .sube { color: var(--ok); }
+.evol-dif .baja { color: var(--aviso); }
+.evol-dif .igual { color: var(--t3); }
+.evol-vacio { display: flex; gap: var(--e3); align-items: flex-start; color: var(--t2); font-size: 14px; margin-bottom: var(--e3); }
+.evol-vacio .ico { color: var(--t3); flex: none; margin-top: 2px; }
+.evol-vacio p { margin: 0; }
+.grafica { display: block; width: 100%; height: auto; margin-top: var(--e3); overflow: visible; }
+.g-base { stroke: rgba(255, 255, 255, .08); stroke-width: 1; }
+.g-area { fill: rgba(255, 107, 87, .10); }
+.g-linea { fill: none; stroke: var(--acento); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-marca { fill: var(--acento); stroke: var(--sup); stroke-width: 2; }
+.g-marca.ult { fill: var(--t1); stroke: var(--acento); }
+.g-punto { fill: transparent; cursor: pointer; }
+.g-val { fill: var(--t1); font-size: 11px; font-weight: 700; }
+.g-fecha { fill: var(--t3); font-size: 10px; font-weight: 600; }
+.meta-peso { margin-top: var(--e4); }
+.meta-peso .linea { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--t2); margin-bottom: var(--e2); }
+.boton2.ancho { width: 100%; margin-top: var(--e4); }
+.sesiones-lista .fila { justify-content: flex-start; gap: var(--e3); align-items: flex-start; }
+.ses-dia { flex: none; width: 36px; height: 36px; border-radius: var(--r1); display: grid; place-items: center; background: var(--ok-fondo); color: var(--ok); font-weight: 800; font-size: 13px; }
+.ses-txt b { display: block; font-size: 15px; }
+.ses-txt small { display: block; }
+.mas summary { list-style: none; padding: 14px 0; color: var(--acento); font-weight: 700; font-size: 14px; cursor: pointer; border-top: 1px solid var(--linea); min-height: 44px; }
+.mas summary::-webkit-details-marker { display: none; }
+
+/* ---------- hoja del peso corporal ---------- */
+.campo { display: flex; align-items: center; gap: var(--e3); margin-top: var(--e3); padding: 6px 6px 6px var(--e4); border-radius: var(--r2); background: var(--sup2); border: 1px solid var(--linea); }
+.campo span { flex: 1; font-weight: 700; font-size: 15px; color: var(--t2); }
+.campo input { width: 110px; min-height: 44px; border: 0; background: transparent; color: var(--t1); font: inherit; font-size: 20px; font-weight: 800; text-align: right; outline: none; }
+.campo input::placeholder { color: var(--t3); font-weight: 600; font-size: 16px; }
+.campo em { font-style: normal; color: var(--t3); font-weight: 700; padding-right: var(--e2); }
+.hoja .error { color: var(--aviso); font-size: 14px; margin-top: var(--e3); }
+.hoja .cta { margin-top: var(--e4); }
