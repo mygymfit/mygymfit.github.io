@@ -4,10 +4,10 @@ window.COMIDAS = {
   "desayuno": [
    {
     "nombre": "Huevos con pan y café con leche",
-    "kcal": 576,
-    "prot": 32.1,
-    "grasa": 17.7,
-    "carb": 74.3,
+    "kcal": 645,
+    "prot": 34.4,
+    "grasa": 17.8,
+    "carb": 89.3,
     "items": [
      {
       "nombre": "Huevo",
@@ -16,25 +16,25 @@ window.COMIDAS = {
      },
      {
       "nombre": "Pan integral",
-      "g": 80
+      "g": 110
      },
      {
       "nombre": "Leche semidescremada (2 %)",
-      "g": 250
+      "g": 200
      },
      {
       "nombre": "Plátano fruta",
-      "g": 120,
+      "g": 140,
       "medida": "1 mediano"
      }
     ]
    },
    {
     "nombre": "Huevos con jamón",
-    "kcal": 583,
-    "prot": 35.6,
-    "grasa": 19.9,
-    "carb": 66.5,
+    "kcal": 644,
+    "prot": 36.3,
+    "grasa": 19.2,
+    "carb": 83.4,
     "items": [
      {
       "nombre": "Huevo",
@@ -43,29 +43,29 @@ window.COMIDAS = {
      },
      {
       "nombre": "Jamón cocido",
-      "g": 30
+      "g": 20
      },
      {
       "nombre": "Pan integral",
-      "g": 70
+      "g": 100
      },
      {
       "nombre": "Leche semidescremada (2 %)",
-      "g": 250
+      "g": 200
      },
      {
       "nombre": "Plátano fruta",
-      "g": 100,
-      "medida": "1 pequeño"
+      "g": 130,
+      "medida": "1 mediano"
      }
     ]
    },
    {
     "nombre": "Huevos revueltos con frijoles",
-    "kcal": 589,
-    "prot": 36.2,
-    "grasa": 22.9,
-    "carb": 60.7,
+    "kcal": 675,
+    "prot": 36.3,
+    "grasa": 24.2,
+    "carb": 81.3,
     "items": [
      {
       "nombre": "Huevo",
@@ -74,29 +74,34 @@ window.COMIDAS = {
      },
      {
       "nombre": "Frijoles negros cocidos",
-      "g": 80,
-      "crudo": "≈ 31 g de frijoles secos"
+      "g": 60,
+      "crudo": "≈ 23 g de frijoles secos"
      },
      {
       "nombre": "Pan integral",
-      "g": 60
+      "g": 80
      },
      {
       "nombre": "Leche semidescremada (2 %)",
-      "g": 250
+      "g": 200
      },
      {
       "nombre": "Aguacate",
-      "g": 40
+      "g": 50
+     },
+     {
+      "nombre": "Plátano fruta",
+      "g": 80,
+      "medida": "1 pequeño"
      }
     ]
    },
    {
     "nombre": "Huevos con salchicha (1–2 veces por semana)",
-    "kcal": 584,
-    "prot": 34.7,
-    "grasa": 23.2,
-    "carb": 60,
+    "kcal": 676,
+    "prot": 36.8,
+    "grasa": 26.6,
+    "carb": 75.1,
     "items": [
      {
       "nombre": "Huevo",
@@ -110,7 +115,7 @@ window.COMIDAS = {
      },
      {
       "nombre": "Pan integral",
-      "g": 60
+      "g": 70
      },
      {
       "nombre": "Leche semidescremada (2 %)",
@@ -118,8 +123,12 @@ window.COMIDAS = {
      },
      {
       "nombre": "Plátano fruta",
-      "g": 100,
-      "medida": "1 pequeño"
+      "g": 140,
+      "medida": "1 mediano"
+     },
+     {
+      "nombre": "Aguacate",
+      "g": 20
      }
     ]
    }
@@ -127,24 +136,24 @@ window.COMIDAS = {
   "almuerzo": [
    {
     "nombre": "Pollo con congrí y ensalada",
-    "kcal": 633,
-    "prot": 40.1,
-    "grasa": 14.3,
-    "carb": 85.2,
+    "kcal": 733,
+    "prot": 35.9,
+    "grasa": 18.7,
+    "carb": 104.5,
     "items": [
      {
       "nombre": "Pechuga de pollo, en crudo",
-      "g": 110
+      "g": 80
      },
      {
       "nombre": "Arroz blanco cocido",
-      "g": 180,
-      "crudo": "≈ 64 g de arroz crudo"
+      "g": 240,
+      "crudo": "≈ 85 g de arroz crudo"
      },
      {
       "nombre": "Frijoles negros cocidos",
-      "g": 100,
-      "crudo": "≈ 39 g de frijoles secos"
+      "g": 110,
+      "crudo": "≈ 43 g de frijoles secos"
      },
      {
       "nombre": "Pepino",
@@ -160,26 +169,26 @@ window.COMIDAS = {
      },
      {
       "nombre": "Aceite de oliva",
-      "g": 10,
-      "medida": "¾ de cucharada"
+      "g": 15,
+      "medida": "1 cucharada larga"
      }
     ]
    },
    {
     "nombre": "Cerdo con arroz y potaje de chícharos",
-    "kcal": 665,
-    "prot": 42.1,
-    "grasa": 13.7,
-    "carb": 92.9,
+    "kcal": 736,
+    "prot": 36.2,
+    "grasa": 18.1,
+    "carb": 107,
     "items": [
      {
       "nombre": "Lomo de cerdo, en crudo",
-      "g": 110
+      "g": 75
      },
      {
       "nombre": "Arroz blanco cocido",
-      "g": 180,
-      "crudo": "≈ 64 g de arroz crudo"
+      "g": 230,
+      "crudo": "≈ 82 g de arroz crudo"
      },
      {
       "nombre": "Potaje de chícharos (cocido)",
@@ -195,26 +204,26 @@ window.COMIDAS = {
      },
      {
       "nombre": "Aceite de oliva",
-      "g": 10,
-      "medida": "¾ de cucharada"
+      "g": 15,
+      "medida": "1 cucharada larga"
      }
     ]
    },
    {
     "nombre": "Res con arroz, frijoles y ensalada",
-    "kcal": 621,
-    "prot": 35.4,
-    "grasa": 16.3,
-    "carb": 82.2,
+    "kcal": 752,
+    "prot": 33,
+    "grasa": 24.5,
+    "carb": 99.1,
     "items": [
      {
       "nombre": "Carne de res molida 90/10, en crudo",
-      "g": 100
+      "g": 80
      },
      {
       "nombre": "Arroz blanco cocido",
-      "g": 180,
-      "crudo": "≈ 64 g de arroz crudo"
+      "g": 240,
+      "crudo": "≈ 85 g de arroz crudo"
      },
      {
       "nombre": "Frijoles negros cocidos",
@@ -231,31 +240,31 @@ window.COMIDAS = {
      },
      {
       "nombre": "Aceite de oliva",
-      "g": 5,
-      "medida": "1 cucharadita larga"
+      "g": 15,
+      "medida": "1 cucharada larga"
      }
     ]
    },
    {
     "nombre": "Potaje de garbanzos con pollo",
-    "kcal": 665,
-    "prot": 36.8,
-    "grasa": 16.7,
-    "carb": 92.2,
+    "kcal": 739,
+    "prot": 35.4,
+    "grasa": 16.8,
+    "carb": 111.8,
     "items": [
      {
       "nombre": "Garbanzos cocidos",
-      "g": 150,
-      "crudo": "≈ 65 g de garbanzos secos"
+      "g": 170,
+      "crudo": "≈ 74 g de garbanzos secos"
      },
      {
       "nombre": "Pechuga de pollo, en crudo",
-      "g": 80
+      "g": 60
      },
      {
       "nombre": "Arroz blanco cocido",
-      "g": 160,
-      "crudo": "≈ 57 g de arroz crudo"
+      "g": 210,
+      "crudo": "≈ 75 g de arroz crudo"
      },
      {
       "nombre": "Pepino",
@@ -276,18 +285,18 @@ window.COMIDAS = {
   "comida": [
    {
     "nombre": "Salmón con boniato y ensalada",
-    "kcal": 512,
-    "prot": 27.5,
-    "grasa": 20.4,
-    "carb": 55.6,
+    "kcal": 574,
+    "prot": 26.2,
+    "grasa": 24.1,
+    "carb": 64.5,
     "items": [
      {
       "nombre": "Salmón, en crudo",
-      "g": 110
+      "g": 100
      },
      {
       "nombre": "Boniato cocido",
-      "g": 280
+      "g": 330
      },
      {
       "nombre": "Pepino",
@@ -299,29 +308,29 @@ window.COMIDAS = {
      },
      {
       "nombre": "Aceite de oliva",
-      "g": 5,
-      "medida": "1 cucharadita larga"
+      "g": 10,
+      "medida": "¾ de cucharada"
      }
     ]
    },
    {
     "nombre": "Camarones con puré de papa y ensalada",
-    "kcal": 549,
-    "prot": 34.1,
-    "grasa": 17.1,
-    "carb": 67.9,
+    "kcal": 649,
+    "prot": 29.3,
+    "grasa": 23.1,
+    "carb": 85.8,
     "items": [
      {
       "nombre": "Camarones pelados, en crudo",
-      "g": 130
+      "g": 95
      },
      {
       "nombre": "Papa cocida (para el puré)",
-      "g": 280
+      "g": 350
      },
      {
       "nombre": "Leche semidescremada (2 %)",
-      "g": 50
+      "g": 60
      },
      {
       "nombre": "Repollo",
@@ -335,28 +344,32 @@ window.COMIDAS = {
       "nombre": "Aceite de oliva",
       "g": 15,
       "medida": "1 cucharada larga"
+     },
+     {
+      "nombre": "Aguacate",
+      "g": 40
      }
     ]
    },
    {
     "nombre": "Pescado blanco con arroz y aguacate",
-    "kcal": 513,
-    "prot": 32.8,
-    "grasa": 16.7,
-    "carb": 58.9,
+    "kcal": 626,
+    "prot": 28.6,
+    "grasa": 24.2,
+    "carb": 74.7,
     "items": [
      {
       "nombre": "Pescado blanco (tilapia), en crudo",
-      "g": 130
+      "g": 100
      },
      {
       "nombre": "Arroz blanco cocido",
-      "g": 180,
-      "crudo": "≈ 64 g de arroz crudo"
+      "g": 230,
+      "crudo": "≈ 82 g de arroz crudo"
      },
      {
       "nombre": "Aguacate",
-      "g": 60
+      "g": 80
      },
      {
       "nombre": "Tomate",
@@ -364,25 +377,25 @@ window.COMIDAS = {
      },
      {
       "nombre": "Aceite de oliva",
-      "g": 5,
-      "medida": "1 cucharadita larga"
+      "g": 10,
+      "medida": "¾ de cucharada"
      }
     ]
    },
    {
     "nombre": "Pollo con boniato y ensalada",
-    "kcal": 466,
+    "kcal": 655,
     "prot": 29.6,
-    "grasa": 13.5,
-    "carb": 57.3,
+    "grasa": 27.1,
+    "carb": 76.6,
     "items": [
      {
       "nombre": "Pechuga de pollo, en crudo",
-      "g": 110
+      "g": 100
      },
      {
       "nombre": "Boniato cocido",
-      "g": 280
+      "g": 360
      },
      {
       "nombre": "Pepino",
@@ -394,23 +407,54 @@ window.COMIDAS = {
      },
      {
       "nombre": "Aceite de oliva",
-      "g": 10,
-      "medida": "¾ de cucharada"
+      "g": 15,
+      "medida": "1 cucharada larga"
+     },
+     {
+      "nombre": "Aguacate",
+      "g": 60
      }
     ]
    }
   ],
   "merienda": [
    {
-    "nombre": "Yogur griego con plátano y avena",
-    "kcal": 309,
-    "prot": 20.5,
-    "grasa": 2.9,
-    "carb": 53.1,
+    "nombre": "Yogur griego con plátano, avena y maní",
+    "kcal": 466,
+    "prot": 22.8,
+    "grasa": 12.3,
+    "carb": 71.1,
     "items": [
      {
       "nombre": "Yogur griego natural 0 %",
-      "g": 150
+      "g": 110
+     },
+     {
+      "nombre": "Plátano fruta",
+      "g": 130,
+      "medida": "1 mediano"
+     },
+     {
+      "nombre": "Avena en hojuelas (seca)",
+      "g": 50
+     },
+     {
+      "nombre": "Mantequilla de maní",
+      "g": 16,
+      "medida": "1 cucharada"
+     }
+    ]
+   },
+   {
+    "nombre": "Batido de leche, plátano, avena y maní",
+    "kcal": 504,
+    "prot": 20,
+    "grasa": 17.2,
+    "carb": 72.5,
+    "items": [
+     {
+      "nombre": "Leche semidescremada (2 %)",
+      "g": 300
      },
      {
       "nombre": "Plátano fruta",
@@ -419,56 +463,48 @@ window.COMIDAS = {
      },
      {
       "nombre": "Avena en hojuelas (seca)",
-      "g": 30
-     }
-    ]
-   },
-   {
-    "nombre": "Café con leche y plátano",
-    "kcal": 232,
-    "prot": 9.6,
-    "grasa": 5.3,
-    "carb": 39.4,
-    "items": [
-     {
-      "nombre": "Leche semidescremada (2 %)",
-      "g": 250
+      "g": 40
      },
      {
-      "nombre": "Plátano fruta",
-      "g": 120,
-      "medida": "1 mediano"
+      "nombre": "Mantequilla de maní",
+      "g": 16,
+      "medida": "1 cucharada"
      }
     ]
    },
    {
-    "nombre": "Pan con queso y plátano",
-    "kcal": 258,
-    "prot": 10.9,
-    "grasa": 8.7,
-    "carb": 36.4,
+    "nombre": "Pan con queso, huevo y plátano",
+    "kcal": 466,
+    "prot": 22.8,
+    "grasa": 14.1,
+    "carb": 64.9,
     "items": [
      {
       "nombre": "Pan integral",
-      "g": 30
+      "g": 80
      },
      {
       "nombre": "Queso blanco",
-      "g": 30
+      "g": 25
+     },
+     {
+      "nombre": "Huevo",
+      "g": 50,
+      "medida": "1 huevo grande"
      },
      {
       "nombre": "Plátano fruta",
-      "g": 100,
-      "medida": "1 pequeño"
+      "g": 130,
+      "medida": "1 mediano"
      }
     ]
    }
   ]
  },
  "dia": {
-  "kmin": 1895,
-  "kmax": 2112,
-  "pmin": 104.6,
-  "pmax": 132.9
+  "kmin": 2417,
+  "kmax": 2587,
+  "pmin": 113.6,
+  "pmax": 125.4
  }
 };

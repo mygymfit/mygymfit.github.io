@@ -28,6 +28,8 @@ function leer() {
   d.tiempos = d.tiempos || {}; // { ejercicio: [{ s, fecha }] } mejor tiempo de cada día (planchas)
   d.cuerpo = d.cuerpo || [];   // [{ kg, fecha }] peso corporal
   if (typeof d.meta !== 'number') d.meta = null;  // peso corporal objetivo (opcional)
+  d.medidas = Array.isArray(d.medidas) ? d.medidas : [];  // [{ fecha, cintura, cadera, brazo, muslo }] en cm
+  d.tope = d.tope && typeof d.tope === 'object' ? d.tope : {};  // { ejercicio: { fecha, si, kg } } ¿llegó al tope del rango?
   return d;
 }
 const guardar = d => localStorage.setItem(CLAVE, JSON.stringify(d));
@@ -96,25 +98,37 @@ const HOJAS = {
     <li>Mientras entrenas, la molestia no debe pasar de <b>3 sobre 10</b>.</li>
     <li>Al día siguiente no debe haber <b>hinchazón</b> ni más dolor. Si lo hay, baja el peso o cambia el ejercicio.</li>
     <li>Si se hincha, que la revise un fisioterapeuta o traumatólogo.</li>
-    <li>Por ahora, nada de sentadillas profundas con peso, zancadas hacia delante, saltos ni correr en asfalto.</li></ul>`],
-  nivel: ['Cómo subir de nivel', `<p>Cuando completes todas las series con las repeticiones más altas, sube un poco el peso.</p>
-    <p>Si la rodilla responde bien durante 3–4 semanas, añade una sentadilla a un cajón alto y ve bajándolo poco a poco.</p>`],
-  pasos: ['Todos los días', '<p>Camina entre 8.000 y 10.000 pasos.</p>'],
+    <li>Nada de sentadillas con peso ni zancadas hacia delante con peso: es lo que te dolía. Tampoco saltos ni correr en asfalto.</li>
+    <li>La rodilla se fortalece trabajándola con cuidado, no dejándola quieta: por eso está la prensa con recorrido corto.</li></ul>`],
+  nivel: ['Cómo subir de nivel', `<p>Cada ejercicio tiene un rango, por ejemplo <b>8–12</b>. Haz cada serie hasta que te queden 1 o 2 repeticiones antes de no poder más, con buena técnica.</p>
+    <p>Cuando llegues al <b>número más alto en todas las series</b>, la app te propone subir el peso la próxima vez. Si no llegas, intenta una repetición más.</p>
+    <p>En los ejercicios sin peso, sube repeticiones o usa una banda más fuerte.</p>`],
+  pasos: ['Pasos', '<p>Con tu trabajo de pie ya caminas de sobra. No hace falta sumar pasos: gastarías más energía de la que el plan repone.</p>'],
   plan: ['Cómo armar el día', `<p>Elige 1 desayuno, 1 almuerzo, 1 comida y 1 merienda. Cualquier combinación cumple el objetivo.</p>
-    <p>La proteína sale por encima de 85 g porque los frijoles, la leche y el pan también aportan. Por encima de esa cifra no se gana más músculo, pero no hace falta quitar nada.</p>`],
+    <p>Cualquier día sale entre 2.400 y 2.600 kcal: un poco más de lo que gastas, para que subas de peso ganando músculo con la menor grasa posible.</p>
+    <p>La proteína sale entre 114 y 125 g, repartida en las cuatro comidas: lo que recomienda una revisión de 2026 para personas delgadas que entrenan (la guía de 2023 llega a 2,2 g por kilo). Más no suma músculo y te quitaría hambre para el resto.</p>
+    <p><b>Creatina:</b> 3–5 g al día, con agua o en el batido. Es de los suplementos con más evidencia en mujeres que entrenan. Si notas algo raro, déjala y consúltalo.</p>`],
   pesar: ['Cómo pesar', `<ul>
     <li><b>Carne, pollo, pescado y camarones:</b> en crudo.</li>
     <li><b>Arroz, frijoles y garbanzos:</b> ya cocidos. Debajo de cada uno tienes su peso en crudo, aproximado.</li>
     <li><b>1 huevo grande</b> ≈ 50 g sin cáscara.</li>
     <li><b>Aceite:</b> 1 cucharada = 13,5 g · 1 cucharadita = 4,5 g.</li>
     <li>Las cantidades son para ti. Para otra persona cambian.</li></ul>
-    <p style="margin-top:12px"><b>Para ajustar:</b> pésate una vez por semana, en ayunas. Si en 4 semanas el peso baja, añade unos 50 g de arroz o boniato cocido al almuerzo.</p>`],
+    <p style="margin-top:12px"><b>Para ajustar:</b> pésate una vez por semana, en ayunas, y apúntalo en Progreso. La meta es subir entre el 0,25 y el 0,5 % de tu peso por semana: Progreso te dice cuánto es en gramos. Con dos semanas de pesos, Progreso te avisa si vas lenta o demasiado rápido y cuánto arroz o boniato añadir o quitar (unos 100 g cocidos, una sola vez hasta el próximo pesaje).</p>`],
   fuentes: ['De dónde salen las cifras', `<ul>
     <li><b>Alimentos:</b> USDA FoodData Central (SR Legacy).</li>
-    <li><b>Calorías:</b> fórmula de Mifflin-St Jeor × 1,55 (actividad moderada), con tu edad, altura y peso. El plan se queda alrededor de lo que necesitas para mantener el peso.</li>
-    <li><b>Proteína:</b> 1,6 g por kilo (metaanálisis de Morton, 2018).</li>
-    <li><b>Grasa:</b> entre el 20 % y el 35 % de las calorías (National Academies, 2024).</li></ul>
+    <li><b>Calorías:</b> fórmula oficial de 2023 de las National Academies de EE. UU. (nivel «activa»), con tu edad, altura y peso, más un superávit pequeño para subir de peso sin sumar grasa de más (Helms, 2023).</li>
+    <li><b>Proteína:</b> entre 1,6 y 2,4 g por kilo al día, más cerca del máximo si eres delgada (Naddafha, 2026), repartida cada 3–4 horas (Sims, 2023).</li>
+    <li><b>Ritmo de subida:</b> 0,25–0,5 % del peso por semana (Helms, 2023; en ese estudio había pocas mujeres).</li>
+    <li><b>Creatina:</b> guía de 2023 de la ISSN para mujeres (Sims, 2023).</li>
+    <li><b>Grasa:</b> entre el 25 % y el 33 % de las calorías, dentro del rango clásico del 20–35 %. Un informe de 2024 de las National Academies propone revisar ese rango y aún no hay cifra nueva.</li></ul>
     <p class="pie">Es una guía general. Si tienes alguna condición médica, valídala con un profesional.</p>`],
+  medir: ['Cómo medirte', `<p><b>Cuándo:</b> una vez cada 4 semanas, por la mañana, en ayunas y antes de entrenar, siempre igual. De pie, relajada, con ropa fina o sin ropa, y con la cinta recta y pegada a la piel, sin apretar.</p>
+    <p><b>Cintura:</b> justo encima del hueso de la cadera, al final de soltar el aire normal, sin meter tripa. Usa siempre ese mismo sitio.</p>
+    <p><b>Cadera:</b> por la parte más saliente del glúteo, con los pies juntos.</p>
+    <p><b>Brazo:</b> el derecho, colgando relajado, a mitad de camino entre el hombro y el codo.</p>
+    <p><b>Muslo:</b> el derecho, de pie con el peso en las dos piernas, a mitad de camino entre la ingle y la rodilla.</p>
+    <p>Mide cada una dos veces y apunta la media. Lo que importa es cómo cambia: si sube la cadera y la cintura se queda igual o baja, vas ganando músculo donde quieres.</p>`],
   copia: ['Copia de seguridad', `<p><b>No tienes que hacer nada para guardar.</b> Cada serie, cada kilo, cada tiempo de plancha y cada peso que apuntas se guarda al momento en este teléfono, y sigue ahí aunque cierres la app.</p>
     <p>Lo único que no aguanta es que borres la app o cambies de teléfono. Para eso está la copia: <b>Guardar copia</b> crea un archivo con todo tu historial, que puedes guardar en Archivos o mandarte por WhatsApp. Con hacerla una vez al mes basta.</p>
     <p>En el teléfono nuevo, abre la app, toca <b>Recuperar</b> y elige ese archivo: vuelve todo como estaba.</p>`],
@@ -151,7 +165,7 @@ function vistaEntreno() {
     ${sig ? `<a class="cta" href="#/dia/${sig.n}">${ico('zap')}<div class="txt"><b>Empezar día ${sig.n}</b><small>${esc(sig.titulo)}</small></div>${ico('arrow-right')}</a>` : ''}
     <h2>Sesiones</h2><div class="sesiones">${sesiones}</div>
     <h2>Guía</h2>
-    <div class="caja">${filaInfo('rodilla', 'heart-pulse', 'Cuida tu rodilla')}${filaInfo('nivel', 'trophy', 'Cómo subir de nivel')}${filaInfo('pasos', 'footprints', '8.000–10.000 pasos al día')}</div>`;
+    <div class="caja">${filaInfo('rodilla', 'heart-pulse', 'Cuida tu rodilla')}${filaInfo('nivel', 'trophy', 'Cómo subir de nivel')}${filaInfo('pasos', 'footprints', 'Pasos: con tu trabajo ya cumples')}</div>`;
 }
 
 function tarjetaEjercicio(d, dia, x, i) {
@@ -163,12 +177,30 @@ function tarjetaEjercicio(d, dia, x, i) {
   const etiqueta = suelto ? 'Lo hice' : enCircuito ? 'Vueltas' : 'Series';
   let peso = '';
   if (e.peso) {
-    const h = d.pesos[x.clave] || [], hoy = claveFecha(new Date());
+    const pk = clavePeso(dia, x.clave);
+    const h = d.pesos[pk] || [], hoy = claveFecha(new Date()), paso = e.paso || 2.5;
     const actual = h.length ? h[h.length - 1] : null;
     const anterior = [...h].reverse().find(p => p.fecha !== hoy);
     const kg = actual ? actual.kg : 0;
-    peso = `<div class="peso">${ico('weight')}<div class="txt"><b>Peso</b><small>${anterior ? `La última vez: ${num(anterior.kg)} kg · ${esc(corta(deClave(anterior.fecha)))}` : 'Apunta el que uses hoy'}</small></div>
-      <div class="control"><button type="button" data-peso="${x.clave}" data-cambio="-2.5" aria-label="Menos peso">−</button><output>${kg ? num(kg) + ' kg' : '— kg'}</output><button type="button" data-peso="${x.clave}" data-cambio="2.5" aria-label="Más peso">+</button></div></div>`;
+    // subir de nivel: si la última vez llegó al tope del rango en todas las series, hoy toca subir el peso
+    const t = d.tope[x.clave], hi = topeRango(x.s), hoyKg = actual && actual.fecha === hoy ? actual.kg : null;
+    let consejo = '';
+    if (t && t.fecha !== hoy && hi && !enCircuito) {
+      const sube = Math.round((t.kg + paso) * 10) / 10;
+      consejo = t.si
+        ? (hoyKg !== null && hoyKg >= sube ? `<div class="sube-aviso ok">${ico('check')}Hoy subes a ${num(hoyKg)} kg. Si no llegas a ${hi.lo} repeticiones, vuelve a ${num(t.kg)} kg.</div>`
+          : `<div class="sube-aviso">${ico('trophy')}<span>La última vez llegaste a ${hi.hi}. <b>Hoy prueba con ${num(sube)} kg.</b></span><button type="button" data-fijar="${x.clave}" data-kg="${sube}">Usar ${num(sube)} kg</button></div>`)
+        : `<div class="sube-aviso suave">${ico('zap')}Mismo peso que la última vez: intenta una repetición más en cada serie.</div>`;
+    }
+    peso = `<div class="peso">${ico('weight')}<div class="txt"><b>Peso${e.porMano ? ' <span class="t3">· cada mancuerna</span>' : ''}</b><small>${anterior ? `Última vez: <span class="nw">${num(anterior.kg)} kg</span> · <span class="nw">${esc(corta(deClave(anterior.fecha)))}</span>` : 'Apunta el que uses hoy'}</small></div>
+      <div class="control"><button type="button" data-peso="${pk}" data-cambio="-${paso}" aria-label="Menos peso">−</button><output>${kg ? num(kg) + ' kg' : '— kg'}</output><button type="button" data-peso="${pk}" data-cambio="${paso}" aria-label="Más peso">+</button></div></div>${consejo}`;
+    // al terminar todas las series de hoy con peso apuntado: ¿llegó al tope?
+    if (completo && hi && !enCircuito && hoyKg) {
+      peso += t && t.fecha === hoy
+        ? `<div class="tope-resp">${ico(t.si ? 'trophy' : 'check')}${t.si ? `¡Bien! La próxima vez la app te propondrá ${num(Math.round((t.kg + paso) * 10) / 10)} kg.` : 'Apuntado. La próxima vez, con el mismo peso, intenta una repetición más.'}<button type="button" class="cambiar" data-tope="borrar" data-clave="${x.clave}">Cambiar</button></div>`
+        : `<div class="tope"><p>¿Llegaste a <b>${hi.hi} repeticiones</b> en todas las series, con buena técnica${e.rodilla ? ' y sin molestia en la rodilla' : ''}?</p>
+          <div class="tope-botones"><button type="button" data-tope="no" data-clave="${x.clave}">No</button><button type="button" class="si" data-tope="si" data-clave="${x.clave}">Sí</button></div></div>`;
+    }
   }
   return `<article class="caja ejercicio">
     <div class="top"><div class="orden${completo ? ' ok' : ''}">${completo ? ico('check') : i}</div><div><h3>${esc(e.nombre)}</h3><div class="objetivo">${esc(x.s)}</div></div></div>
@@ -176,7 +208,7 @@ function tarjetaEjercicio(d, dia, x, i) {
       <img src="fotos/${esc(e.foto)}_${j}.jpg" alt="${esc(e.nombre)}, ${t.toLowerCase()}" loading="lazy"${e.encuadre ? ` style="object-position:${esc(e.encuadre)}"` : ''}></button><figcaption>${t}</figcaption></figure>`).join('')}</div>
     <div class="series"><span class="etq">${etiqueta}</span>${Array.from({ length: x.n }, (_, s) => `<button type="button" class="serie${reg[s] ? ' si' : ''}" data-serie="${x.clave}" data-i="${s}" data-dia="${dia.n}"${suelto ? ' data-sin-descanso="1"' : ''} aria-label="${suelto ? 'Hecho' : (enCircuito ? 'Vuelta' : 'Serie') + ' ' + (s + 1)}">${reg[s] ? ico('check') : suelto ? '' : s + 1}</button>`).join('')}</div>
     ${peso}${e.tiempo ? tarjetaCrono(d, dia, x) : ''}
-    <details class="tecnica"><summary>${ico('chevron-right', 'flecha')}Cómo se hace${e.rodilla || e.nota ? `<span class="marca-aviso">${e.rodilla ? 'Rodilla' : 'Ojo foto'}</span>` : ''}</summary>
+    <details class="tecnica"><summary>${ico('chevron-right', 'flecha')}Cómo se hace${e.rodilla || e.nota ? `<span class="marca-aviso">${[e.rodilla && 'Rodilla', e.nota && 'Ojo foto'].filter(Boolean).join(' · ')}</span>` : ''}</summary>
       <ol class="pasos">${e.como.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
       ${e.rodilla ? `<div class="nota rodilla">${ico('heart-pulse')}<div>${esc(e.rodilla)}</div></div>` : ''}
       ${e.nota ? `<div class="nota foto">${ico('camera')}<div>${esc(e.nota)}</div></div>` : ''}
@@ -201,6 +233,11 @@ function vistaDia(n) {
       ? `<button class="cta ok" type="button" data-desmarcar="${n}">${ico('check')}<div class="txt"><b>Hecho</b><small>${esc(cuando(h))}</small></div></button>`
       : `<button class="cta" type="button" data-marcar="${n}">${ico('check')}<div class="txt"><b>Terminar día ${n}</b><small>${hech} de ${tot} series hechas</small></div></button>`}</div>`;
 }
+
+// los kilos del circuito del día 4 se guardan aparte: suelen ser menos que en el día 2
+const clavePeso = (dia, clave) => dia.bloques && dia.bloques.some(b => b.vueltas && b.ejercicios.some(([c]) => c === clave)) ? clave + '@circuito' : clave;
+// rango de repeticiones de un ejercicio («3 × 8–12 por pierna» → { lo: 8, hi: 12 })
+const topeRango = s => { const m = /×\s*(\d+)\s*–\s*(\d+)\b(?!\s*(?:s|min)\b)/.exec(s); return m ? { lo: Number(m[1]), hi: Number(m[2]) } : null; };
 
 // ---------- Calentamiento (antes de cada día; no cuenta para los 4 de la semana) ----------
 // lo marcado vale solo para hoy: se guarda con la fecha, así mañana empieza en blanco
@@ -231,16 +268,16 @@ function vistaComidas() {
   const C = window.COMIDAS, nom = { desayuno: 'Desayuno', almuerzo: 'Almuerzo', comida: 'Comida', merienda: 'Merienda' };
   const platos = C.opciones[pestana].map(o => `<article class="caja plato">
       <div class="cab"><h3>${esc(o.nombre)}</h3><span class="kc">${miles(o.kcal)} kcal</span></div>
-      <span class="prot">${num(o.prot)} g proteína · ${num(o.carb)} g carbos · ${num(o.grasa)} g grasa</span>
+      <span class="prot"><span class="nw">${num(o.prot)} g proteína</span> · <span class="nw">${num(o.carb)} g carbohidratos</span> · <span class="nw">${num(o.grasa)} g grasa</span></span>
       <ul class="ing">${o.items.map(it => `<li><div>${esc(it.nombre)}${it.medida || it.crudo ? `<small>${esc([it.medida, it.crudo].filter(Boolean).join(' · '))}</small>` : ''}</div><b>${it.g} ${/leche/i.test(it.nombre) ? 'ml' : 'g'}</b></li>`).join('')}</ul>
     </article>`).join('');
   return `<div class="barra"><div class="marca">${LOGO}My Gym</div><button type="button" class="btn-ico" data-hoja="fuentes" aria-label="De dónde salen las cifras">${ico('info')}</button></div>
     <h1>Comidas</h1>
     <div class="caja kcal" style="margin-top:16px"><div class="t2" style="font-size:14px;font-weight:600">Objetivo diario</div>
-      <div class="grande">2.000<small>kcal</small></div>
+      <div class="grande">2.400–2.600<small>kcal</small></div>
       <div class="macros">
-        <div class="macro p"><i></i><b>85 g</b><span>proteína mínima</span></div>
-        <div class="macro"><i></i><b>48–69 g</b><span>grasa</span></div>
+        <div class="macro p"><i></i><b>114 g</b><span>proteína mínima</span></div>
+        <div class="macro"><i></i><b>70–95 g</b><span>grasa</span></div>
         <div class="macro"><i></i><b>El resto</b><span>carbohidratos</span></div>
       </div></div>
     <div class="caja" style="margin-top:12px">${filaInfo('plan', 'utensils', `1 de cada: ${miles(C.dia.kmin)}–${miles(C.dia.kmax)} kcal al día`)}${filaInfo('pesar', 'scale', 'Cómo pesar y ajustar')}</div>
@@ -270,6 +307,29 @@ function grafica(puntos, unidad, fmt = v => num(v)) {
     <text x="${P.l}" y="${H - 3}" class="g-fecha">${esc(corta(deClave(puntos[0].fecha)))}</text>
     <text x="${W - P.r}" y="${H - 3}" text-anchor="end" class="g-fecha">${esc(corta(deClave(puntos[puntos.length - 1].fecha)))}</text></svg>`;
 }
+// ritmo de subida: mira las últimas 2–4 semanas y lo compara con 0,25–0,5 % del peso por semana
+function ritmoPeso(d) {
+  const c = d.cuerpo; if (c.length < 2) return '';
+  const ult = c[c.length - 1], tUlt = deClave(ult.fecha).getTime();
+  if (d.meta && d.meta < c[0].kg) return '';  // la meta es bajar: esta regla es para subir
+  const dias = p => (tUlt - deClave(p.fecha).getTime()) / 864e5;
+  const ref = c.find(p => dias(p) >= 14 && dias(p) <= 28) || [...c].reverse().find(p => dias(p) >= 14);  // la más antigua de las últimas 4 semanas
+  if (!ref) return `<p class="ritmo">${ico('calendar')}Con dos semanas de pesos te diré si vas al ritmo bueno.</p>`;
+  // todo redondeado a 10 g antes de comparar, para que la cifra que se ve y el mensaje nunca se contradigan
+  const r10 = x => Math.round(x * 100) / 100;
+  const porSem = r10((ult.kg - ref.kg) / ((tUlt - deClave(ref.fecha).getTime()) / 6048e5));
+  const lo = r10(ult.kg * 0.0025), hi = r10(ult.kg * 0.005), g = x => `${Math.round(x * 100) * 10} g`, g0 = x => `${Math.round(x * 100) * 10}`;
+  if (d.meta && ult.kg >= d.meta) return '';
+  const ajusta = porSem < lo || porSem > hi;
+  const txt = porSem < 0
+    ? `<b>Estás bajando</b> (${g(porSem)} por semana). Añade unos 100 g de arroz o boniato cocido al almuerzo, una sola vez, y espera al próximo pesaje.`
+    : porSem < lo
+      ? `<b>Vas más lento de lo ideal</b> (+${g(porSem)} por semana). Añade unos 100 g de arroz o boniato cocido al almuerzo, una sola vez, y espera al próximo pesaje.`
+      : porSem > hi
+        ? `<b>Subes muy rápido</b> (+${g(porSem)} por semana): parte puede ser grasa. Quita unos 100 g de arroz o boniato cocido del almuerzo, una sola vez.`
+        : `<b>Vas al ritmo bueno</b> (+${g(porSem)} por semana). Sigue igual.`;
+  return `<p class="ritmo${ajusta ? ' ajusta' : ' bien'}">${ico(ajusta ? 'info' : 'check')}<span>${txt}<small>Lo ideal para ti: ${g0(lo)}–${g(hi)} por semana.</small></span></p>`;
+}
 // peso corporal: verde si va hacia la meta; sin meta, en gris (subir o bajar no es bueno ni malo de por sí)
 const difCuerpo = (dif, meta, base) => dif === 0 ? `<span class="igual">igual</span>`
   : `<span class="${meta && (meta >= base ? dif > 0 : dif < 0) ? 'sube' : 'igual'}">${dif > 0 ? '+' : ''}${num(dif)} kg</span>`;
@@ -288,7 +348,23 @@ function vistaProgreso() {
       ${d.meta ? (() => { const fal = Math.round((d.meta - ult.kg) * 10) / 10, base = ini.kg, tot = d.meta - base, pct = tot ? Math.max(0, Math.min(100, (ult.kg - base) / tot * 100)) : 100;
         return `<div class="meta-peso"><div class="linea"><span>Meta: ${num(d.meta)} kg</span><span>${Math.abs(fal) < 0.05 || (d.meta >= base ? fal <= 0 : fal >= 0) ? '¡Conseguida!' : `Faltan ${num(Math.abs(fal))} kg por ${fal > 0 ? 'subir' : 'bajar'}`}</span></div><div class="barra-avance"><i style="width:${pct}%"></i></div></div>`; })() : ''}`
     : `<div class="evol-vacio">${ico('scale')}<p>Apunta tu peso una vez por semana, en ayunas, y aquí verás cómo cambia.${d.meta ? ` Tu meta: ${num(d.meta)} kg.` : ''}</p></div>`}
+    ${ritmoPeso(d)}
     <button type="button" class="boton2 ancho" data-cuerpo="abrir">${ico('scale')}${ult && ult.fecha === claveFecha(new Date()) ? 'Cambiar el peso de hoy' : 'Apuntar el peso de hoy'}</button></div>`;
+
+  // medidas: cada una con su primera y su última; cadera, brazo y muslo suben = bien; cintura baja = bien
+  const M = d.medidas, mUlt = M[M.length - 1], { toca, dias: diasDesde } = tocaMedir(d);
+  const tiles = MEDIDAS.map(([k, nom, mejor]) => {
+    const h = M.filter(x => typeof x[k] === 'number'), a0 = h[0], a1 = h[h.length - 1];
+    if (!a1) return `<div class="medida vacia"><span>${esc(nom)}</span><b>—</b><small>Sin medir</small></div>`;
+    const dif = Math.round((a1[k] - a0[k]) * 10) / 10, bien = mejor === 'sube' ? dif > 0 : dif < 0;
+    return `<div class="medida"><span>${esc(nom)}</span><b>${num(a1[k])}<em>cm</em></b>
+      <small>${h.length > 1 ? `<i class="${dif === 0 ? 'igual' : bien ? 'sube' : 'igual'}">${dif > 0 ? '+' : ''}${dif === 0 ? 'igual' : num(dif) + ' cm'}</i> desde ${esc(corta(deClave(a0.fecha)))}` : esc(corta(deClave(a1.fecha)))}</small></div>`;
+  }).join('');
+  const medidas = `<h2>Tus medidas</h2><div class="caja evol">
+    ${mUlt ? `<div class="medidas">${tiles}</div>` : `<div class="evol-vacio">${ico('ruler')}<p>Mide cintura, cadera, brazo y muslo una vez al mes. Si sube la cadera y la cintura se queda igual o baja, vas ganando músculo donde quieres.</p></div>`}
+    ${mUlt && !toca ? `<p class="medir-prox">Próxima medición en ${MEDIR_CADA - diasDesde} ${MEDIR_CADA - diasDesde === 1 ? 'día' : 'días'}.</p>` : ''}
+    <button type="button" class="boton2 ancho" data-medidas="abrir">${ico('ruler')}${mUlt && mUlt.fecha === claveFecha(new Date()) ? 'Cambiar las medidas de hoy' : 'Apuntar medidas'}</button>
+    <div style="margin-top:4px">${filaInfo('medir', 'info', 'Cómo medirte')}</div></div>`;
 
   // fuerza (kilos) y resistencia (planchas)
   const fila = (nombre, h, u, fmt) => {
@@ -296,8 +372,10 @@ function vistaProgreso() {
     return `<div class="evol-fila"><div class="evol-cab"><div><b>${esc(nombre)}</b><small>${h.length > 1 ? `De ${esc(fmt(a0.v))} (${esc(corta(deClave(a0.fecha)))}) a ${esc(fmt(a1.v))}` : `${esc(fmt(a1.v))} · ${esc(corta(deClave(a1.fecha)))} · con dos días verás la gráfica`}</small></div>
       <div class="evol-dif">${h.length > 1 ? signo(Math.round((a1.v - a0.v) * 10) / 10, u) : ''}</div></div>${grafica(h, u, fmt)}</div>`;
   };
-  const fuerza = Object.keys(EJ).filter(k => EJ[k].peso && (d.pesos[k] || []).length)
-    .map(k => fila(EJ[k].nombre, d.pesos[k].map(p => ({ fecha: p.fecha, v: p.kg })), 'kg', v => `${num(v)} kg`)).join('');
+  // cada ejercicio con peso; si también está en el circuito del día 4, ese va en su propia gráfica
+  const fuerza = Object.keys(EJ).filter(k => EJ[k].peso).flatMap(k => [[k, EJ[k].nombre], [k + '@circuito', EJ[k].nombre.split(' (')[0] + ' · circuito']])
+    .filter(([pk]) => (d.pesos[pk] || []).length)
+    .map(([pk, nom]) => fila(nom, d.pesos[pk].map(p => ({ fecha: p.fecha, v: p.kg })), 'kg', v => `${num(v)} kg`)).join('');
   const resist = Object.keys(EJ).filter(k => EJ[k].tiempo && (d.tiempos[k] || []).length)
     .map(k => fila(EJ[k].nombre, d.tiempos[k].map(p => ({ fecha: p.fecha, v: p.s })), 's', v => segundos(v))).join('');
 
@@ -306,7 +384,7 @@ function vistaProgreso() {
   for (const k of Object.keys(d.semanas)) for (const [n, iso] of Object.entries(d.semanas[k])) {
     const DIA = RUTINA.find(x => String(x.n) === n); if (!DIA) continue;
     const f = claveFecha(new Date(iso)), { tot, hech } = contar(d, DIA, k);
-    const kilos = seriesDia(DIA).map(x => [x.clave, (d.pesos[x.clave] || []).find(p => p.fecha === f)]).filter(([, p]) => p).map(([c2, p]) => `${EJ[c2].nombre.split(' (')[0]} ${num(p.kg)} kg`);
+    const kilos = seriesDia(DIA).map(x => [x.clave, (d.pesos[clavePeso(DIA, x.clave)] || []).find(p => p.fecha === f)]).filter(([, p]) => p).map(([c2, p]) => `${EJ[c2].nombre.split(' (')[0]} ${num(p.kg)} kg`);
     const tiempos = seriesDia(DIA).map(x => [x.clave, (d.tiempos[x.clave] || []).find(p => p.fecha === f)]).filter(([, p]) => p).map(([c2, p]) => `${EJ[c2].nombre} ${segundos(p.s)}`);
     sesiones.push({ iso, html: `<div class="fila"><div class="ses-dia">D${DIA.n}</div><div class="ses-txt"><b>${esc(DIA.titulo)}</b><small>${esc(cuando(iso))} · ${hech} de ${tot} series</small>${kilos.length || tiempos.length ? `<small class="t3">${esc([...kilos, ...tiempos].join(' · '))}</small>` : ''}</div></div>` });
   }
@@ -336,11 +414,60 @@ function vistaProgreso() {
     historial = `${sesiones.length ? `<h2>Tus entrenos</h2><div class="caja historial sesiones-lista">${sesiones.slice(0, 8).map(x => x.html).join('')}${sesiones.length > 8 ? `<details class="mas"><summary>${sesiones.length - 8 === 1 ? 'Ver el anterior' : `Ver los ${sesiones.length - 8} anteriores`}</summary>${sesiones.slice(8).map(x => x.html).join('')}</details>` : ''}</div>` : ''}
       <h2>Semana a semana</h2><div class="caja historial">${filas}</div>`;
   }
-  return `${cab}${resumen}${cuerpo}
+  return `${cab}${resumen}${cuerpo}${medidas}
     ${fuerza ? `<h2>Fuerza · kilos por ejercicio</h2><div class="caja evol-lista">${fuerza}</div>` : `<h2>Fuerza · kilos por ejercicio</h2><div class="caja evol"><div class="evol-vacio">${ico('weight')}<p>Apunta los kilos en cada ejercicio con peso y aquí verás cuánto vas subiendo.</p></div></div>`}
     ${resist ? `<h2>Resistencia · planchas</h2><div class="caja evol-lista">${resist}</div>` : ''}
     ${historial}
     ${copia}`;
+}
+
+// ---------- medidas: se apuntan en una hoja ----------
+const MEDIDAS = [['cintura', 'Cintura', 'baja', 40, 150], ['cadera', 'Cadera', 'sube', 60, 170], ['brazo', 'Brazo', 'sube', 15, 60], ['muslo', 'Muslo', 'sube', 30, 100]];
+const MEDIR_CADA = 28;  // días entre mediciones
+// ¿toca medirse? Sí si nunca se ha medido o si hace 28 días o más. El aviso no se quita hasta que apunte las medidas.
+function tocaMedir(d) {
+  const ult = d.medidas[d.medidas.length - 1];
+  if (!ult) return { toca: true, dias: null };
+  // días de calendario: medianoche de hoy menos el día de la última medición (no la hora actual)
+  const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+  const dias = Math.round((hoy0 - deClave(ult.fecha)) / 864e5);
+  return { toca: dias >= MEDIR_CADA, dias };
+}
+function avisoMedir(d) {
+  const t = tocaMedir(d);
+  if (!t.toca) return '';
+  return `<button type="button" class="aviso-medir" data-medidas="abrir">${ico('ruler')}<span class="txt"><b>Día de apuntar las medidas</b><small>${t.dias === null ? 'Apunta las primeras: así verás cómo cambia tu cuerpo.' : `Hace ${t.dias} días de la última vez. Son 2 minutos.`}</small></span>${ico('chevron-right')}</button>`;
+}
+function accionMedidas(b) {
+  const d = leer(), hoy = claveFecha(new Date());
+  if (b.dataset.medidas === 'abrir') {
+    const ult = d.medidas[d.medidas.length - 1], deHoy = ult && ult.fecha === hoy ? ult : null;
+    document.getElementById('hoja').innerHTML = `<div class="asa"></div><h3>Tus medidas de hoy</h3>
+      <p>En centímetros. Si una no la mides, déjala vacía. Cómo medir cada una: en «Cómo medirte».</p>
+      ${MEDIDAS.map(([k, nom]) => `<label class="campo"><span>${esc(nom)}</span><input id="in-${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ult && typeof ult[k] === 'number' ? num(ult[k]) : ''}" value="${deHoy && typeof deHoy[k] === 'number' ? num(deHoy[k]) : ''}"><em>cm</em></label>`).join('')}
+      <p class="error" id="medidas-error" hidden></p>
+      <button type="button" class="cta" data-medidas="guardar">${ico('check')}<div class="txt"><b>Guardar</b></div></button>
+      ${d.medidas.length ? `<button type="button" class="boton2 ancho" data-medidas="quitar" style="margin-top:12px">${ico('rotate-ccw')}Quitar las últimas (${esc(corta(deClave(ult.fecha)))})</button>` : ''}`;
+    document.getElementById('velo').classList.add('visible');
+    document.getElementById('hoja').classList.add('visible');
+    return;
+  }
+  if (b.dataset.medidas === 'quitar') {
+    if (!confirm('¿Quitar las últimas medidas apuntadas?')) return;
+    d.medidas.pop(); guardar(d); cerrarHoja(); repintar(); return;
+  }
+  const err = document.getElementById('medidas-error'), nueva = { fecha: hoy };
+  for (const [k, nom, , min, max] of MEDIDAS) {
+    const t = document.getElementById('in-' + k).value.trim().replace(',', '.');
+    if (t === '') continue;
+    const v = Number(t);
+    if (!isFinite(v) || v < min || v > max) { err.textContent = `${nom}: escribe una medida en centímetros entre ${min} y ${max}.`; err.hidden = false; return; }
+    nueva[k] = Math.round(v * 10) / 10;
+  }
+  if (Object.keys(nueva).length === 1) { err.textContent = 'Escribe al menos una medida.'; err.hidden = false; return; }
+  const ult = d.medidas[d.medidas.length - 1];
+  if (ult && ult.fecha === hoy) d.medidas[d.medidas.length - 1] = nueva; else d.medidas.push(nueva);
+  guardar(d); cerrarHoja(); repintar(); avisar('Medidas guardadas');
 }
 
 // ---------- peso corporal: se apunta en una hoja ----------
@@ -569,6 +696,12 @@ function pintar() {
   else if (sec === 'progreso') html = vistaProgreso();
   else { html = vistaEntreno(); activa = 'entreno'; }
   vista.innerHTML = html;
+  // aviso de medidas: arriba en todas las pantallas, sin forma de cerrarlo hasta que las apunte
+  const dm = leer(), aviso = avisoMedir(dm), ancla = vista.querySelector('.cabecera, .barra');
+  if (aviso && ancla) ancla.insertAdjacentHTML('afterend', aviso);
+  const tabProg = document.querySelector('.menu a[data-seccion="progreso"]');
+  if (tabProg) tabProg.classList.toggle('punto', !!aviso);
+  try { if (navigator.setAppBadge) { if (aviso) navigator.setAppBadge(1).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (e) { /* sin globo en el icono */ }
   document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('activo', a.dataset.seccion === activa));
   animarAnillos(hechos(leer(), semanaActual()));
 }
@@ -588,6 +721,12 @@ document.addEventListener('click', ev => {
     const reg = d.series[k][dia] = d.series[k][dia] || {};
     const arr = reg[c] = reg[c] || [];
     arr[i] = !arr[i];
+    // si no tocó el peso hoy, el que se ve (el de la última vez) queda apuntado como el de hoy
+    const DIA = RUTINA.find(x => String(x.n) === String(dia));
+    if (arr[i] && DIA && EJ[c] && EJ[c].peso) {
+      const pk = clavePeso(DIA, c), h = d.pesos[pk], hoy = claveFecha(new Date());
+      if (h && h.length && h[h.length - 1].fecha !== hoy) h.push({ kg: h[h.length - 1].kg, fecha: hoy });
+    }
     guardar(d);
     if (arr[i]) { if (navigator.vibrate) navigator.vibrate(15); if (!comprobarDia(d, dia) && !b.dataset.sinDescanso) iniciarDescanso(); }
     repintar();
@@ -598,6 +737,15 @@ document.addEventListener('click', ev => {
     if (h.length && h[h.length - 1].fecha === hoy) h[h.length - 1].kg = kg; else h.push({ kg, fecha: hoy });
     if (kg === 0) h.pop();
     if (!h.length) delete d.pesos[c];
+    guardar(d); repintar();
+  } else if (b.dataset.fijar) {
+    const c = b.dataset.fijar, h = d.pesos[c] = d.pesos[c] || [], hoy = claveFecha(new Date()), kg = Number(b.dataset.kg);
+    if (h.length && h[h.length - 1].fecha === hoy) h[h.length - 1].kg = kg; else h.push({ kg, fecha: hoy });
+    guardar(d); repintar(); avisar(`Peso puesto: ${num(kg)} kg`);
+  } else if (b.dataset.tope) {
+    const c = b.dataset.clave, hoy = claveFecha(new Date());
+    if (b.dataset.tope === 'borrar') { const t = d.tope[c]; if (t && t.fecha === hoy) delete d.tope[c]; }
+    else { const h = d.pesos[c] || [], ult = h[h.length - 1]; if (ult) d.tope[c] = { fecha: hoy, si: b.dataset.tope === 'si', kg: ult.kg }; }
     guardar(d); repintar();
   } else if (b.dataset.marcar) {
     (d.semanas[k] = d.semanas[k] || {})[b.dataset.marcar] = new Date().toISOString();
@@ -611,6 +759,8 @@ document.addEventListener('click', ev => {
     cronoAccion(b);
   } else if (b.dataset.cuerpo) {
     accionCuerpo(b);
+  } else if (b.dataset.medidas) {
+    accionMedidas(b);
   } else if (b.dataset.pestana) {
     pestana = b.dataset.pestana; repintar();
   } else if (b.dataset.hoja) {
