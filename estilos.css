@@ -107,6 +107,8 @@ p { margin: 0; }
 .sesion::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sup) 38%, rgba(20, 22, 25, .7) 58%, rgba(20, 22, 25, 0) 100%); }
 .sesion .cont { position: relative; z-index: 1; height: 100%; padding: var(--e4); display: flex; flex-direction: column; justify-content: space-between; max-width: 62%; }
 .sesion .num { font-size: 12px; font-weight: 700; color: var(--t3); letter-spacing: .06em; }
+.sesion.toca { border-color: var(--acento); }
+.sesion .toca-et { margin-left: 8px; padding: 2px 7px; border-radius: 99px; background: var(--grad); color: #fff; font-size: 10px; letter-spacing: .06em; }
 .sesion h3 { margin-top: 2px; }
 .sesion .meta { font-size: 13px; color: var(--t2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .sesion .meta .ico { width: 15px; height: 15px; color: var(--ok); }
@@ -377,6 +379,9 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 .medida small i.sube { color: var(--ok); }
 .medida small i.igual { color: var(--t2); }
 .medida.vacia b { color: var(--t3); }
+.enlace-cal { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: var(--e2) 0 0; padding: 0; background: none; border: 0; color: var(--acento); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.enlace-cal svg { width: 18px; height: 18px; }
+.cal-nota { margin: 0; font-size: 13px; line-height: 1.45; color: var(--t2); }
 .medir-toca, .medir-prox { display: flex; align-items: center; gap: 8px; margin: var(--e3) 0 0; font-size: 14px; font-weight: 600; color: var(--t2); }
 .medir-toca { color: var(--acento); }
 .medir-toca .ico { width: 16px; height: 16px; }

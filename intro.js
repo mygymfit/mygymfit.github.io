@@ -20,9 +20,10 @@
   // ---- textos ----
   const h = new Date().getHours();
   const saludo = h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 20 ? 'Buenas tardes' : 'Buenas noches';
-  const d = leer(), m = d.semanas[semanaActual()] || {}, hoy = claveFecha(new Date());
-  const hoyHecho = RUTINA.find(x => m[x.n] && claveFecha(new Date(m[x.n])) === hoy);
-  const sig = RUTINA.find(x => !m[x.n]);
+  const d = leer(), hoy = claveFecha(new Date());
+  const ult = ultimaSesion(d);
+  const hoyHecho = ult && claveFecha(new Date(ult.iso)) === hoy ? RUTINA.find(x => x.n === ult.n) : null;
+  const sig = sesionQueToca(d);
   let toca;
   if (hoyHecho) toca = ['Hoy ya entrenaste', `Día ${hoyHecho.n} hecho`, 'Ahora toca descansar y comer bien.'];
   else if (sig) toca = ['Hoy toca', `Día ${sig.n}`, sig.titulo, `${nEjercicios(sig)} ejercicios · ${sig.lugar}`];

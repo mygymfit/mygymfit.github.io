@@ -44,6 +44,26 @@ const corta = f => `${f.getDate()} ${MESES[f.getMonth()]}`;
 const rango = k => { const l = deClave(k), g = new Date(l); g.setDate(g.getDate() + 6); return `${corta(l)} – ${corta(g)}`; };
 const cuando = iso => { const f = new Date(iso); return `${DIAS_SEM[f.getDay()]} ${corta(f)}`; };
 const hechos = (d, k) => Object.keys(d.semanas[k] || {}).length;
+// la última sesión terminada, mirando todas las semanas: { n, iso } o null
+function ultimaSesion(d) {
+  let ult = null;
+  for (const k of Object.keys(d.semanas)) for (const [n, iso] of Object.entries(d.semanas[k] || {})) {
+    const t = typeof iso === 'string' && iso.length >= 10 ? new Date(iso).getTime() : NaN;
+    if (!isNaN(t) && RUTINA.some(x => String(x.n) === String(n)) && (!ult || t > ult.t)) ult = { n: Number(n), iso, t };
+  }
+  return ult;
+}
+// la sesión que toca: la siguiente a la última terminada (después del 4 vuelve el 1),
+// saltando las que ya están hechas esta semana. null si la semana ya tiene las 4.
+function sesionQueToca(d) {
+  const m = d.semanas[semanaActual()] || {}, ult = ultimaSesion(d);
+  const desde = ult ? RUTINA.findIndex(x => x.n === ult.n) + 1 : 0;
+  for (let i = 0; i < RUTINA.length; i++) {
+    const dia = RUTINA[(desde + i) % RUTINA.length];
+    if (!m[dia.n]) return dia;
+  }
+  return null;
+}
 function semanas(d) {
   const con = Object.keys(d.semanas).filter(k => hechos(d, k) > 0).sort();
   if (!con.length) return [];
@@ -148,12 +168,13 @@ const filaInfo = (k, icono, texto) => `<button type="button" class="fila-info" d
 // ---------- Entreno ----------
 function vistaEntreno() {
   const d = leer(), k = semanaActual(), m = d.semanas[k] || {}, n = Object.keys(m).length;
-  const sig = RUTINA.find(x => !m[x.n]);
+  const sig = sesionQueToca(d);
   const nSem = semanas(d).length || 1;
   const sesiones = RUTINA.map(dia => {
     const h = m[dia.n];
-    return `<a class="sesion" href="#/dia/${dia.n}"><img src="fotos/${PORTADA[dia.n]}.jpg" alt="" loading="lazy">
-      <div class="cont"><div><div class="num">DÍA ${dia.n}</div><h3>${esc(dia.titulo)}</h3></div>
+    const toca = sig && sig.n === dia.n;
+    return `<a class="sesion${toca ? ' toca' : ''}" href="#/dia/${dia.n}"><img src="fotos/${PORTADA[dia.n]}.jpg" alt="" loading="lazy">
+      <div class="cont"><div><div class="num">DÍA ${dia.n}${toca ? '<span class="toca-et">TE TOCA</span>' : ''}</div><h3>${esc(dia.titulo)}</h3></div>
       <div class="meta">${h ? ico('check') + 'Hecho el ' + esc(cuando(h).split(' ')[0]) : `${nEjercicios(dia)} ejercicios · ${esc(dia.lugar)}`}</div></div></a>`;
   }).join('');
   return `<div class="barra"><div class="marca">${LOGO}My Gym</div><div class="fecha">Semana ${nSem} · ${esc(rango(k))}</div></div>
@@ -162,7 +183,7 @@ function vistaEntreno() {
       <div><h3>${n === 4 ? 'Semana completa' : `${n} de 4 sesiones`}</h3>
       <p>${n === 4 ? 'Descansa. El lunes empieza otra.' : `${4 - n === 1 ? 'Queda 1' : 'Quedan ' + (4 - n)} para cerrarla.`}</p>${chips(m)}</div></div>
     <h2>Antes de entrenar</h2>${enlaceCalentamiento(d)}
-    ${sig ? `<a class="cta" href="#/dia/${sig.n}">${ico('zap')}<div class="txt"><b>Empezar día ${sig.n}</b><small>${esc(sig.titulo)}</small></div>${ico('arrow-right')}</a>` : ''}
+    ${sig ? `<a class="cta" href="#/dia/${sig.n}">${ico('zap')}<div class="txt"><b>Te toca: día ${sig.n}</b><small>${esc(sig.titulo)}</small></div>${ico('arrow-right')}</a>` : ''}
     <h2>Sesiones</h2><div class="sesiones">${sesiones}</div>
     <h2>Guía</h2>
     <div class="caja">${filaInfo('rodilla', 'heart-pulse', 'Cuida tu rodilla')}${filaInfo('nivel', 'trophy', 'Cómo subir de nivel')}${filaInfo('pasos', 'footprints', 'Pasos: con tu trabajo ya cumples')}</div>`;
@@ -249,7 +270,7 @@ function enlaceCalentamiento(d) {
 }
 function vistaCalentamiento() {
   const d = leer(), c = calentamientoHoy(), { tot, hech } = contar(d, c);
-  const sig = RUTINA.find(x => !(d.semanas[semanaActual()] || {})[x.n]);
+  const sig = sesionQueToca(d);
   let i = 0;
   const bloques = c.bloques.map(b => `<div class="bloque-titulo"><h2>${esc(b.titulo)}</h2>${b.texto ? `<p>${esc(b.texto)}</p>` : ''}</div>
     ${b.ejercicios.map(([k, s]) => tarjetaEjercicio(d, c, { clave: k, s, n: 1, elige: !!b.elige }, ++i)).join('')}`).join('');
@@ -362,7 +383,9 @@ function vistaProgreso() {
   }).join('');
   const medidas = `<h2>Tus medidas</h2><div class="caja evol">
     ${mUlt ? `<div class="medidas">${tiles}</div>` : `<div class="evol-vacio">${ico('ruler')}<p>Mide cintura, cadera, brazo y muslo una vez al mes. Si sube la cadera y la cintura se queda igual o baja, vas ganando músculo donde quieres.</p></div>`}
-    ${mUlt && !toca ? `<p class="medir-prox">Próxima medición en ${MEDIR_CADA - diasDesde} ${MEDIR_CADA - diasDesde === 1 ? 'día' : 'días'}.</p>` : ''}
+    ${mUlt && !toca ? `<p class="medir-prox">Próxima medición en ${MEDIR_CADA - diasDesde} ${MEDIR_CADA - diasDesde === 1 ? 'día' : 'días'}.</p>
+      <button type="button" class="enlace-cal" data-medidas="calendario">${ico('calendar')}Recordármelo en el Calendario</button>
+      <p class="cal-nota">Si no se abre: en Recordatorios, crea «Medidas» para el ${esc(corta(proximaMedida(d)))} y en Repetir › Personalizado elige cada 4 semanas.</p>` : ''}
     <button type="button" class="boton2 ancho" data-medidas="abrir">${ico('ruler')}${mUlt && mUlt.fecha === claveFecha(new Date()) ? 'Cambiar las medidas de hoy' : 'Apuntar medidas'}</button>
     <div style="margin-top:4px">${filaInfo('medir', 'info', 'Cómo medirte')}</div></div>`;
 
@@ -452,6 +475,7 @@ function accionMedidas(b) {
     document.getElementById('hoja').classList.add('visible');
     return;
   }
+  if (b.dataset.medidas === 'calendario') { recordatorioCalendario(d); return; }
   if (b.dataset.medidas === 'quitar') {
     if (!confirm('¿Quitar las últimas medidas apuntadas?')) return;
     d.medidas.pop(); guardar(d); cerrarHoja(); repintar(); return;
@@ -468,6 +492,35 @@ function accionMedidas(b) {
   const ult = d.medidas[d.medidas.length - 1];
   if (ult && ult.fecha === hoy) d.medidas[d.medidas.length - 1] = nueva; else d.medidas.push(nueva);
   guardar(d); cerrarHoja(); repintar(); avisar('Medidas guardadas');
+}
+
+// archivo de Calendario (.ics) con el día de la próxima medición y aviso a las 9 de la mañana
+function proximaMedida(d) {
+  const ult = d.medidas[d.medidas.length - 1];
+  const f = ult ? deClave(ult.fecha) : new Date(); f.setDate(f.getDate() + MEDIR_CADA);
+  return f;
+}
+function icsMedidas(d) {
+  const f = proximaMedida(d);
+  const g = new Date(f); g.setDate(g.getDate() + 1);
+  const dia = x => claveFecha(x).replace(/-/g, '');
+  const ahora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Gym//ES', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:medidas-${dia(f)}@mygymfit.github.io`, `DTSTAMP:${ahora}`, `DTSTART;VALUE=DATE:${dia(f)}`, `DTEND;VALUE=DATE:${dia(g)}`,
+    'SUMMARY:Día de apuntar las medidas', 'DESCRIPTION:Abre My Gym y apunta tus medidas. Son 2 minutos.',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Día de apuntar las medidas', 'TRIGGER:PT9H', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+async function recordatorioCalendario(d) {
+  const texto = icsMedidas(d), nombre = 'medidas-my-gym.ics';
+  try {
+    const archivo = new File([texto], nombre, { type: 'text/calendar' });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) { await navigator.share({ files: [archivo], title: 'Día de apuntar las medidas' }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(texto); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  avisar('Abre el archivo para añadirlo al Calendario');
 }
 
 // ---------- peso corporal: se apunta en una hoja ----------
